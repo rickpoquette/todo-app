@@ -1,16 +1,38 @@
-# React + Vite
+# Owen's Typing Speedway
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A typing game made for Owen. Every correct key moves his race car, the
+on-screen keyboard shows which key and which finger comes next, and the
+words he types come from our own family.
 
-Currently, two official plugins are available:
+## Run it
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+On the MacBook, double-click `start.command`. It installs what it needs the
+first time, then opens the app in the browser. Close the Terminal window to
+stop it.
 
-## React Compiler
+From a terminal: `npm install`, then `npm run dev`.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Everything runs on this computer. Progress is saved in the browser, so use
+the same browser each time.
 
-## Expanding the ESLint configuration
+## Make it ours
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- `src/family.js` is the family file: Owen's name, family words, favorite
+  things, sentences and the note he sees at the finish line.
+- The Grown-ups page in the app edits the same lists without touching code.
+  Those edits are saved in the browser and win over the file.
+
+## What's inside
+
+- **Learn the keys**: seven races through the home row, two keys at a time.
+  Each race unlocks the next. Keys he misses often come back as a tune-up lap.
+- **My words**: three races built from the family file.
+- **Grown-ups**: days practiced, stars, a key-by-key chart, settings.
+
+| File | What it does |
+| --- | --- |
+| `src/family.js` | The family's words |
+| `src/levels.js` | The key races and how laps are built |
+| `src/keyboard.js` | Keyboard layout and finger map |
+| `src/components/` | The screens |
+| `src/index.css` | All styling |
