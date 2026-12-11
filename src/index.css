@@ -134,6 +134,19 @@ kbd {
 .btn-journal:active { box-shadow: 0 1px 0 #0d1f17; }
 
 .home-body { max-width: 1040px; margin: 0 auto; padding: 22px 20px 28px; display: grid; gap: 30px; }
+.visit {
+  display: grid; grid-template-columns: 170px 1fr auto; align-items: center; gap: 16px; overflow: hidden;
+  text-align: left; font: inherit; color: inherit; padding: 0 18px 0 0;
+  background: #fff8dc; border: 2px solid var(--ink); border-radius: 16px; box-shadow: 0 5px 0 var(--ink); cursor: pointer;
+  transition: transform .08s, box-shadow .08s;
+}
+.visit:hover { transform: translateY(-2px); box-shadow: 0 7px 0 var(--ink); }
+.visit:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+.visit .scene { height: 96px; border-right: 2px solid var(--ink); }
+.visit-text { display: grid; gap: 2px; padding: 8px 0; }
+.visit-title { font: 600 1.25rem/1.2 var(--font-display); }
+.visit-blurb { font-size: .9rem; color: var(--ink-soft); }
+.visit-go { font: 600 1.05rem var(--font-display); background: var(--accent); color: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: .4em 1em; white-space: nowrap; }
 .home-body h2 { font-size: 1.45rem; margin-bottom: 14px; }
 .levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 18px; }
 
@@ -176,6 +189,9 @@ kbd {
 .runner { position: absolute; bottom: 8px; width: 104px; left: calc(var(--p) * (100% - 104px - 48px) + 6px); transition: left .25s ease-out; }
 .runner.lifted { bottom: 24px; }
 .runner-hop { animation: hop-step .22s ease-out; }
+/* Animals that fly or swim never sit still. */
+.runner.lifted .animal { animation: drift 2.4s ease-in-out infinite; }
+.scene-big .scene-animal { animation: cheer .6s ease-in-out 3; }
 
 .prompt-area { display: grid; place-content: center; justify-items: center; gap: 10px; min-height: 0; }
 .prompt-label { font: 600 .95rem var(--font-display); background: var(--yellow); border: 2px solid var(--ink); border-radius: 999px; padding: .1em .9em; }
@@ -312,6 +328,8 @@ kbd {
 @keyframes pulse { 50% { scale: 1.14; box-shadow: 0 0 0 4px rgb(255 201 60 / .45); } }
 @keyframes pop { from { scale: 0; rotate: -40deg; } }
 @keyframes hop { 40% { translate: 0 -.22em; } }
+@keyframes drift { 50% { translate: 0 -6px; } }
+@keyframes cheer { 0%, 100% { translate: -50% 0; } 50% { translate: -50% -12px; } }
 @keyframes hop-step { 40% { translate: 0 -7px; } }
 
 @media (prefers-reduced-motion: reduce) {
@@ -321,4 +339,8 @@ kbd {
 @media (max-width: 520px) {
   .play-bar h1 { order: -1; flex-basis: 100%; }
   .hint { min-width: 0; }
+  .visit { grid-template-columns: 1fr; padding: 0 0 14px; }
+  .visit .scene { border-right: 0; border-bottom: 2px solid var(--ink); }
+  .visit-text, .visit-go { margin: 0 14px; }
+  .visit-go { justify-self: start; }
 }

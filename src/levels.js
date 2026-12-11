@@ -220,8 +220,61 @@ function familyLevelPrompts(level) {
     .map((word) => ({ text: word.length <= 5 ? `${word} ${word}` : word, say: word }))
 }
 
+/**
+ * Today's visit: a short mixed review with an animal he has already met.
+ * It uses only keys and words from key trail expeditions he has finished,
+ * and the animal changes every day. Returns null until he has met one.
+ */
+export function dailyLevel(stars, date) {
+  const done = KEY_LEVELS.filter((level) => stars[level.id])
+  if (!done.length) return null
+  const dayNumber = [...date].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) % 100003, 7)
+  return {
+    id: 'daily',
+    track: 'daily',
+    title: "Today's visit",
+    animal: done[dayNumber % done.length].animal,
+    // Every key trail level's pool includes the ones before it.
+    pool: done.reduce((best, level) => (level.pool.length > best.length ? level.pool : best), []),
+    words: done.flatMap((level) => level.words || []),
+  }
+}
+
+function dailyPrompts(level, keyStats) {
+  const out = []
+  const words = shuffle([...new Set(level.words)])
+  if (words.length >= 4) {
+    for (let i = 0; i + 1 < words.length && out.length < 5; i += 2) {
+      const text = `${words[i]} ${words[i + 1]}`
+      out.push({ text, say: text.replace(' ', ', ') })
+    }
+  } else {
+    for (let i = 0; i < 4; i++) out.push({ text: clumps(level.pool, 3, 3) })
+  }
+  const weak = weakKeys(keyStats, level.pool)
+  if (weak.length > 1) out.push({ text: weak.map((k) => k.repeat(3)).join(' '), label: 'Follow the tracks' })
+  return out
+}
+
 export function buildPrompts(level, keyStats) {
-  return level.track === 'family' ? familyLevelPrompts(level) : keyLevelPrompts(level, keyStats)
+  if (level.track === 'family') return familyLevelPrompts(level)
+  if (level.track === 'daily') return dailyPrompts(level, keyStats)
+  return keyLevelPrompts(level, keyStats)
+}
+
+/** How many days in a row he has practiced, counting back from today. */
+export function dayStreak(days, today) {
+  const practiced = new Set(days)
+  const day = new Date(`${today}T12:00:00`)
+  const stamp = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  // A streak is still alive if he has not practiced yet today.
+  if (!practiced.has(stamp(day))) day.setDate(day.getDate() - 1)
+  let streak = 0
+  while (practiced.has(stamp(day))) {
+    streak += 1
+    day.setDate(day.getDate() - 1)
+  }
+  return streak
 }
 
 export function starsFor(accuracy) {

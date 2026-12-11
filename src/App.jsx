@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import familyFile from './family.js'
 import {
-  KEY_LEVELS, PAWS_TO_UNLOCK, familyLevels, buildPrompts, starsFor, mergeKeyStats,
+  KEY_LEVELS, PAWS_TO_UNLOCK, familyLevels, dailyLevel, buildPrompts, starsFor, mergeKeyStats,
 } from './levels.js'
 import {
   loadLocal, saveLocal, loadFile, saveFile, mergeSaves, sameSave, emptyProgress, today,
@@ -118,18 +118,26 @@ export default function App() {
       setProgress((p) => {
         const keys = { ...p.keys }
         for (const [key, run] of Object.entries(stats.keys)) keys[key] = mergeKeyStats(keys[key], run)
+        const addToday = (list) => (list.includes(today()) ? list : [...list, today()])
+        // Today's visit earns a visit, not paw prints: it is not on the trail.
+        const isVisit = level.track === 'daily'
         return {
           ...p,
           keys,
-          stars: { ...p.stars, [level.id]: Math.max(p.stars[level.id] || 0, stars) },
-          days: p.days.includes(today()) ? p.days : [...p.days, today()],
+          stars: isVisit ? p.stars : { ...p.stars, [level.id]: Math.max(p.stars[level.id] || 0, stars) },
+          days: addToday(p.days),
+          visits: isVisit ? addToday(p.visits) : p.visits,
         }
       })
       sfx.win()
       setScreen({
         name: 'done',
         level,
-        result: { stars, hit, miss, tricky, firstMeeting: !previousBest, best: Math.max(previousBest, stars) },
+        result: {
+          stars, hit, miss, tricky,
+          firstMeeting: !previousBest && level.track !== 'daily',
+          best: Math.max(previousBest, stars),
+        },
       })
     },
     [level, previousBest, setProgress],
@@ -153,7 +161,8 @@ export default function App() {
   }
 
   if (screen.name === 'done') {
-    const track = level.track === 'family' ? myWordLevels.filter((l) => l.items.length) : KEY_LEVELS
+    const track =
+      level.track === 'daily' ? [] : level.track === 'family' ? myWordLevels.filter((l) => l.items.length) : KEY_LEVELS
     const nextLevel = track[track.findIndex((l) => l.id === level.id) + 1]
     // The key trail opens one expedition at a time; his own words are always open.
     const nextIsOpen = level.track === 'family' || screen.result.best >= PAWS_TO_UNLOCK || Boolean(progress.stars[nextLevel?.id])
@@ -209,6 +218,8 @@ export default function App() {
     <Home
       name={family.childName}
       keyLevels={KEY_LEVELS}
+      daily={dailyLevel(progress.stars, today())}
+      today={today()}
       familyLevels={myWordLevels}
       progress={progress}
       onStart={start}

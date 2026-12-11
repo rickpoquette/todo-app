@@ -15,6 +15,7 @@ const EMPTY = {
   stars: {}, // levelId → best paw prints (1 to 3)
   keys: {}, // key → { hit, miss }
   days: [], // 'YYYY-MM-DD' for each day with a finished expedition
+  visits: [], // 'YYYY-MM-DD' for each day he finished Today's visit
   settings: { sound: true, speech: true, strictCapitals: false },
 }
 
@@ -46,6 +47,7 @@ export function normalizeProgress(saved) {
     stars: isObject(p.stars) ? p.stars : {},
     keys: isObject(p.keys) ? p.keys : {},
     days: Array.isArray(p.days) ? p.days : [],
+    visits: Array.isArray(p.visits) ? p.visits : [],
     settings: { ...EMPTY.settings, ...(isObject(p.settings) ? p.settings : {}) },
   }
 }
@@ -143,8 +145,8 @@ export function mergeSaves(a, b) {
     for (const [key, stat] of Object.entries(b.progress.keys)) {
       if (presses(stat) > presses(keys[key]) || (!keys[key] && stat)) keys[key] = stat
     }
-    const days = [...new Set([...a.progress.days, ...b.progress.days])].sort()
-    progress = { ...a.progress, stars, keys, days }
+    const union = (field) => [...new Set([...a.progress[field], ...b.progress[field]])].sort()
+    progress = { ...a.progress, stars, keys, days: union('days'), visits: union('visits') }
   }
 
   return {
