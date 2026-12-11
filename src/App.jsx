@@ -10,11 +10,13 @@ import Home from './components/Home.jsx'
 import Play from './components/Play.jsx'
 import Results from './components/Results.jsx'
 import Parent from './components/Parent.jsx'
+import Journal from './components/Journal.jsx'
 
 export default function App() {
   const [progress, setProgress] = useState(loadProgress)
   const [familyEdits, setFamilyEdits] = useState(loadFamilyEdits)
   const [screen, setScreen] = useState({ name: 'home' })
+  const level = screen.level
 
   const family = useMemo(() => ({ ...familyFile, ...familyEdits }), [familyEdits])
   const myWordLevels = useMemo(() => familyLevels(family), [family])
@@ -25,13 +27,14 @@ export default function App() {
   }, [progress])
 
   const goHome = useCallback(() => setScreen({ name: 'home' }), [])
+  const openJournal = () => setScreen({ name: 'journal' })
+  const previousBest = level ? progress.stars[level.id] || 0 : 0
 
   const start = (level) => {
     unlockSound()
     setScreen({ name: 'play', level, prompts: buildPrompts(level, progress.keys), run: Date.now() })
   }
 
-  const level = screen.level
   const finish = useCallback(
     (stats) => {
       const { hit, miss } = stats
@@ -56,9 +59,13 @@ export default function App() {
         }
       })
       sfx.win()
-      setScreen({ name: 'done', level, result: { stars, hit, miss, tricky } })
+      setScreen({
+        name: 'done',
+        level,
+        result: { stars, hit, miss, tricky, firstMeeting: !previousBest, best: Math.max(previousBest, stars) },
+      })
     },
-    [level],
+    [level, previousBest],
   )
 
   const setSettings = (change) =>
@@ -91,6 +98,18 @@ export default function App() {
         onAgain={() => start(level)}
         onNext={() => start(nextLevel)}
         onHome={goHome}
+        onJournal={openJournal}
+      />
+    )
+  }
+
+  if (screen.name === 'journal') {
+    return (
+      <Journal
+        name={family.childName}
+        levels={[...KEY_LEVELS, ...myWordLevels]}
+        progress={progress}
+        onBack={goHome}
       />
     )
   }
@@ -125,6 +144,7 @@ export default function App() {
       familyLevels={myWordLevels}
       progress={progress}
       onStart={start}
+      onJournal={openJournal}
       onParent={() => setScreen({ name: 'parent' })}
     />
   )

@@ -1,8 +1,9 @@
-# Owen's Typing Speedway
+# Owen's Animal Expedition
 
-A typing game made for Owen. Every correct key moves his race car, the
-on-screen keyboard shows which key and which finger comes next, and the
-words he types come from our own family.
+A typing game made for Owen. Every correct key moves an animal across its
+habitat, the on-screen keyboard shows which key and which finger comes
+next, and finishing an expedition adds that animal and a real fact to his
+field journal.
 
 ## Run it
 
@@ -18,21 +19,29 @@ the same browser each time.
 ## Make it ours
 
 - `src/family.js` is the family file: Owen's name, family words, favorite
-  things, sentences and the note he sees at the finish line.
+  things, wild things we have seen, sentences and the note he sees at the
+  end of an expedition.
 - The Grown-ups page in the app edits the same lists without touching code.
   Those edits are saved in the browser and win over the file.
+- `src/creatures.js` holds every animal's habitat and facts.
 
 ## What's inside
 
-- **Learn the keys**: seven races through the home row, two keys at a time.
-  Each race unlocks the next. Keys he misses often come back as a tune-up lap.
-- **My words**: three races built from the family file.
-- **Grown-ups**: days practiced, stars, a key-by-key chart, settings.
+- **The key trail**: eleven expeditions. The first seven cover the home
+  row two keys at a time; the last four add E I, R O, T N and U W and use
+  animal words. Each one unlocks the next. Keys he misses often come back
+  as a "Follow the tracks" step.
+- **My own words**: four expeditions built from the family file.
+- **Field journal**: every animal he has met, with one fact, and a second
+  fact for earning three paw prints.
+- **Grown-ups**: days practiced, paw prints, a key-by-key chart, settings.
 
 | File | What it does |
 | --- | --- |
 | `src/family.js` | The family's words |
-| `src/levels.js` | The key races and how laps are built |
+| `src/creatures.js` | Animals, habitats and facts |
+| `src/levels.js` | The expeditions and how their steps are built |
 | `src/keyboard.js` | Keyboard layout and finger map |
+| `src/components/Animal.jsx` | The animal drawings |
 | `src/components/` | The screens |
 | `src/index.css` | All styling |

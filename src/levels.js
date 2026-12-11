@@ -1,30 +1,40 @@
 import { sanitize } from './keyboard.js'
 
-// The "Learn the keys" track. Each level adds two keys or practices words
-// made only from keys learned so far.
+// The key trail. Each expedition adds two keys or practices words made only
+// from keys learned so far, and meets one animal (see creatures.js).
 export const KEY_LEVELS = [
-  { id: 'k1', title: 'F and J', blurb: 'Feel the little bumps', newKeys: ['f', 'j'] },
-  { id: 'k2', title: 'D and K', blurb: 'Tall fingers', newKeys: ['d', 'k'] },
-  { id: 'k3', title: 'S and L', blurb: 'Ring fingers', newKeys: ['s', 'l'] },
+  { id: 'k1', animal: 'rabbit', title: 'F and J', newKeys: ['f', 'j'] },
+  { id: 'k2', animal: 'fox', title: 'D and K', newKeys: ['d', 'k'] },
+  { id: 'k3', animal: 'frog', title: 'S and L', newKeys: ['s', 'l'] },
   {
-    id: 'k4',
-    title: 'A and ;',
-    blurb: 'Pinkies',
-    newKeys: ['a', ';'],
+    id: 'k4', animal: 'cheetah', title: 'A and ;', newKeys: ['a', ';'],
     words: ['dad', 'sad', 'lad', 'add', 'all', 'ask'],
   },
   {
-    id: 'k5',
-    title: 'Home row words',
-    blurb: 'Real words now',
+    id: 'k5', animal: 'turtle', title: 'Home row words',
     words: ['dad', 'sad', 'lad', 'add', 'all', 'ask', 'fall', 'salad', 'flask', 'alas', 'falls', 'dads', 'asks', 'lads'],
   },
-  { id: 'k6', title: 'G and H', blurb: 'Pointers reach in', newKeys: ['g', 'h'] },
+  { id: 'k6', animal: 'toucan', title: 'G and H', newKeys: ['g', 'h'] },
   {
-    id: 'k7',
-    title: 'More home row words',
-    blurb: 'The whole middle row',
+    id: 'k7', animal: 'polarbear', title: 'More home row words',
     words: ['had', 'has', 'gas', 'glad', 'hall', 'flash', 'dash', 'half', 'shall', 'glass', 'hash', 'flags', 'slash', 'ash', 'lash'],
+  },
+  // From here on there are enough letters for animal words.
+  {
+    id: 'k8', animal: 'eagle', title: 'E and I', newKeys: ['e', 'i'],
+    words: ['eagle', 'seal', 'fish', 'shell', 'gills', 'leaf', 'lake', 'field', 'glide', 'eel', 'flies', 'hide', 'jellies'],
+  },
+  {
+    id: 'k9', animal: 'shark', title: 'R and O', newKeys: ['r', 'o'],
+    words: ['frog', 'shark', 'deer', 'hare', 'horse', 'gorilla', 'goose', 'seahorse', 'koala', 'hedgehog', 'dog', 'lark', 'roar'],
+  },
+  {
+    id: 'k10', animal: 'tiger', title: 'T and N', newKeys: ['t', 'n'],
+    words: ['otter', 'tiger', 'rhino', 'snake', 'heron', 'ant', 'goat', 'toad', 'stork', 'lion', 'giraffe', 'kitten', 'sloth', 'nest', 'den'],
+  },
+  {
+    id: 'k11', animal: 'owl', title: 'U and W', newKeys: ['u', 'w'],
+    words: ['wolf', 'owl', 'walrus', 'gull', 'skunk', 'turtle', 'tuna', 'swan', 'wren', 'weasel', 'kangaroo', 'seagull', 'wings', 'howl', 'hunt'],
   },
 ]
 
@@ -39,9 +49,10 @@ export const KEY_LEVELS = [
 }
 
 const FAMILY_LEVELS = [
-  { id: 'f1', title: 'My family', blurb: 'Names I know', source: 'familyWords' },
-  { id: 'f2', title: 'My favorite things', blurb: 'Stuff I like', source: 'favoriteWords' },
-  { id: 'f3', title: 'My sentences', blurb: 'Long races', source: 'sentences' },
+  { id: 'f1', animal: 'wolf', title: 'My family', source: 'familyWords' },
+  { id: 'f2', animal: 'otter', title: 'My favorite things', source: 'favoriteWords' },
+  { id: 'f4', animal: 'butterfly', title: 'Wild things we have seen', source: 'natureWords' },
+  { id: 'f3', animal: 'whale', title: 'My sentences', source: 'sentences' },
 ]
 
 export function familyLevels(family) {
@@ -96,13 +107,16 @@ function keyLevelPrompts(level, keyStats) {
       `${a}${b} ${a}${b} ${a}${b}`,
       `${b}${a} ${b}${a} ${b}${a}`,
       `${a}${a}${b} ${b}${b}${a}`,
-      clumps(level.newKeys, 3, 3),
-      older ? clumps(level.pool, 3, 3) : clumps(level.newKeys, 4, 2),
-      older ? clumps(level.pool, 4, 2) : clumps(level.newKeys, 3, 3),
+      older ? clumps(level.pool, 3, 3) : clumps(level.newKeys, 3, 3),
     )
     if (level.words) {
-      const [w1, w2] = shuffle(level.words)
-      prompts.push(`${w1} ${w2}`)
+      const words = shuffle(level.words)
+      for (let i = 0; i < 6; i += 2) prompts.push(`${words[i]} ${words[i + 1]}`)
+    } else {
+      prompts.push(
+        older ? clumps(level.pool, 4, 2) : clumps(level.newKeys, 4, 2),
+        clumps(level.newKeys, 3, 3),
+      )
     }
   } else {
     const words = shuffle(level.words)
@@ -115,7 +129,7 @@ function keyLevelPrompts(level, keyStats) {
   const weak = weakKeys(keyStats, level.pool)
   if (weak.length) {
     const keys = weak.length > 1 ? weak : [weak[0], pick(level.pool.filter((k) => k !== weak[0]))]
-    out.push({ text: keys.map((k) => k.repeat(3)).join(' '), label: 'Tune-up lap' })
+    out.push({ text: keys.map((k) => k.repeat(3)).join(' '), label: 'Follow the tracks' })
   }
   return out
 }

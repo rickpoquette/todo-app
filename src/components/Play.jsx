@@ -3,12 +3,14 @@ import { keyFor, matches, hintFor } from '../keyboard.js'
 import { sfx } from '../sound.js'
 import Keyboard from './Keyboard.jsx'
 import Hand from './Hands.jsx'
-import { Car } from './Art.jsx'
+import { CREATURES } from '../creatures.js'
+import Animal from './Animal.jsx'
 
 const LAP_PAUSE_MS = 500
 
 export default function Play({ level, prompts, settings, onFinish, onQuit, onToggleSound }) {
   const strict = settings.strictCapitals
+  const creature = CREATURES[level.animal]
   const [lap, setLap] = useState(0)
   const [pos, setPos] = useState(0)
   const [wrong, setWrong] = useState({ key: null, count: 0, at: null })
@@ -97,12 +99,14 @@ export default function Play({ level, prompts, settings, onFinish, onQuit, onTog
     <main className="play">
       <header className="play-bar">
         <button type="button" className="btn btn-ghost" onClick={onQuit}>
-          ← Pit stop
+          ← Back to camp
         </button>
-        <h1>{level.title}</h1>
+        <h1>
+          {creature.habitat} <small>{level.title}</small>
+        </h1>
         <div className="play-bar-right">
           <span className="lap-count">
-            Lap {lap + 1} of {prompts.length}
+            Step {lap + 1} of {prompts.length}
           </span>
           <button type="button" className="btn btn-ghost" onClick={onToggleSound} aria-pressed={settings.sound}>
             Sound {settings.sound ? 'on' : 'off'}
@@ -110,11 +114,17 @@ export default function Play({ level, prompts, settings, onFinish, onQuit, onTog
         </div>
       </header>
 
-      <div className="track" style={{ '--p': totalChars ? doneChars / totalChars : 0 }}>
-        <div className="track-line" />
-        <div className="track-flag" />
-        <div className="car">
-          <Car />
+      <div
+        className={`scene trail${creature.water ? ' scene-water' : ''}${creature.night ? ' scene-night' : ''}`}
+        style={{ '--p': totalChars ? doneChars / totalChars : 0, '--sky': creature.sky, '--ground': creature.ground }}
+      >
+        <div className="scene-sun" />
+        <div className="scene-ground" />
+        <div className="trail-goal" />
+        <div className={`runner${creature.lift ? ' lifted' : ''}`}>
+          <div className="runner-hop" key={doneChars}>
+            <Animal id={level.animal} label={creature.name} />
+          </div>
         </div>
       </div>
 
@@ -142,7 +152,7 @@ export default function Play({ level, prompts, settings, onFinish, onQuit, onTog
 
       <section className="coach">
         <Hand side="L" active={activeFingers} />
-        <p className="hint">{betweenLaps ? 'Nice lap!' : hintFor(expected, strict)}</p>
+        <p className="hint">{betweenLaps ? 'Great tracking!' : hintFor(expected, strict)}</p>
         <Hand side="R" active={activeFingers} />
       </section>
 

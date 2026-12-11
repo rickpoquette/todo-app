@@ -1,11 +1,13 @@
 import { useEffect } from 'react'
+import { CREATURES } from '../creatures.js'
 import { keyLabel } from '../keyboard.js'
-import { Confetti, Stars } from './Art.jsx'
+import { Confetti, Paws, Scene } from './Art.jsx'
 
-const CHEERS = { 3: 'Checkered flag!', 2: 'Great race!', 1: 'You finished!' }
+const CHEERS = { 3: 'Amazing exploring!', 2: 'Great expedition!', 1: 'You made it!' }
 
-export default function Results({ name, level, result, nextLevel, message, onAgain, onNext, onHome }) {
-  const { stars, hit, miss, tricky } = result
+export default function Results({ name, level, result, nextLevel, message, onAgain, onNext, onHome, onJournal }) {
+  const { stars, hit, miss, tricky, firstMeeting, best } = result
+  const creature = CREATURES[level.animal]
   const primary = nextLevel ? onNext : onHome
 
   // Enter moves on, but not right away: he may still be mashing keys.
@@ -29,13 +31,23 @@ export default function Results({ name, level, result, nextLevel, message, onAga
     <main className="results">
       <Confetti />
       <div className="results-card">
-        <p className="results-level">{level.title}</p>
-        <h1>{CHEERS[stars]}</h1>
-        <Stars count={stars} size="lg" />
+        <Scene id={level.animal} className="scene-big" />
+        <p className="results-level">
+          {firstMeeting ? 'New in your field journal' : creature.habitat}
+        </p>
+        <h1>{firstMeeting ? `You met the ${creature.name.toLowerCase()}!` : CHEERS[stars]}</h1>
+        <Paws count={stars} size="lg" />
+
+        <p className="fact">{creature.facts[0]}</p>
+        {best >= 3 ? (
+          <p className="fact">{creature.facts[1]}</p>
+        ) : (
+          <p className="fact fact-locked">Earn 3 paw prints here to unlock a secret fact.</p>
+        )}
+
         <p className="results-score">
           {name} hit <strong>{hit}</strong> of <strong>{hit + miss}</strong> keys.
         </p>
-
         {tricky.length > 0 && (
           <p className="results-tricky">
             Tricky today:{' '}
@@ -49,14 +61,17 @@ export default function Results({ name, level, result, nextLevel, message, onAga
 
         <div className="results-actions">
           <button type="button" className="btn btn-primary" onClick={primary}>
-            {nextLevel ? `Next race: ${nextLevel.title}` : 'Back to the races'}
+            {nextLevel ? `Next: ${CREATURES[nextLevel.animal].habitat}` : 'Back to camp'}
           </button>
           <button type="button" className="btn" onClick={onAgain}>
-            Race again
+            Go again
+          </button>
+          <button type="button" className="btn" onClick={onJournal}>
+            Open journal
           </button>
           {nextLevel && (
             <button type="button" className="btn btn-ghost" onClick={onHome}>
-              All races
+              Back to camp
             </button>
           )}
         </div>

@@ -1,33 +1,50 @@
 import { useEffect, useRef } from 'react'
+import { CREATURES } from '../creatures.js'
+import Animal from './Animal.jsx'
 
-export function Car() {
+/** A little window onto a habitat, with its animal standing in it. */
+export function Scene({ id, hidden = false, className = '' }) {
+  const c = CREATURES[id]
   return (
-    <svg className="car-art" viewBox="0 0 120 48" role="img" aria-label="Race car">
-      <rect x="2" y="8" width="8" height="22" rx="2" fill="var(--ink)" />
-      <path d="M8 30 L8 22 Q30 12 52 14 L64 8 Q76 6 82 16 L108 22 Q118 24 116 32 L112 36 L12 36 Z" fill="var(--red)" />
-      <path d="M58 15 Q68 8 76 15 L74 20 L58 20 Z" fill="var(--yellow)" />
-      <rect x="20" y="24" width="72" height="4" rx="2" fill="#fff" opacity=".9" />
-      <circle cx="30" cy="36" r="10" fill="var(--ink)" />
-      <circle cx="30" cy="36" r="4" fill="var(--yellow)" />
-      <circle cx="92" cy="36" r="10" fill="var(--ink)" />
-      <circle cx="92" cy="36" r="4" fill="var(--yellow)" />
-    </svg>
+    <div
+      className={`scene${c.water ? ' scene-water' : ''}${c.night ? ' scene-night' : ''} ${className}`}
+      style={{ '--sky': c.sky, '--ground': c.ground }}
+    >
+      <div className="scene-sun" />
+      <div className="scene-ground" />
+      <div className={`scene-animal${c.lift ? ' lifted' : ''}`}>
+        <Animal id={id} label={c.name} hidden={hidden} />
+      </div>
+    </div>
   )
 }
 
-export function Stars({ count, size = 'sm' }) {
+export function Paws({ count, size = 'sm' }) {
   return (
-    <span className={`stars stars-${size}`} role="img" aria-label={`${count} of 3 stars`}>
+    <span className={`paws paws-${size}`} role="img" aria-label={`${count} of 3 paw prints`}>
       {[1, 2, 3].map((n) => (
-        <svg key={n} viewBox="0 0 24 24" className={n <= count ? 'star on' : 'star'}>
-          <path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6L2.5 9.5l6.6-.8z" />
+        <svg key={n} viewBox="0 0 24 24" className={n <= count ? 'paw on' : 'paw'}>
+          <ellipse cx="12" cy="16" rx="6" ry="5" />
+          <ellipse cx="4.5" cy="10.5" rx="2.3" ry="3" />
+          <ellipse cx="9.3" cy="6" rx="2.3" ry="3.2" />
+          <ellipse cx="14.7" cy="6" rx="2.3" ry="3.2" />
+          <ellipse cx="19.5" cy="10.5" rx="2.3" ry="3" />
         </svg>
       ))}
     </span>
   )
 }
 
-const CONFETTI = ['#e2382b', '#ffc93c', '#3fa7e8', '#2fbf8f', '#b07cf0', '#ff9a3d']
+/** Hills along the bottom edge of the dark header. */
+export function Ridge() {
+  return (
+    <svg className="ridge" viewBox="0 0 1200 30" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 30 V16 Q60 0 120 15 T240 12 T360 17 T480 10 T600 17 T720 12 T840 17 T960 10 T1080 17 T1200 12 V30 Z" />
+    </svg>
+  )
+}
+
+const CONFETTI = ['#e2622b', '#ffc93c', '#3fa7e8', '#2fbf8f', '#b07cf0', '#7cc36a']
 
 export function Confetti() {
   const ref = useRef(null)

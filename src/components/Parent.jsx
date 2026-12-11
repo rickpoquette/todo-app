@@ -22,6 +22,7 @@ export default function Parent({
     childName: family.childName,
     familyWords: family.familyWords.join('\n'),
     favoriteWords: family.favoriteWords.join('\n'),
+    natureWords: family.natureWords.join('\n'),
     sentences: family.sentences.join('\n'),
     message: family.message,
   })
@@ -39,6 +40,7 @@ export default function Parent({
       childName: form.childName.trim() || family.childName,
       familyWords: lines(form.familyWords),
       favoriteWords: lines(form.favoriteWords),
+      natureWords: lines(form.natureWords),
       sentences: lines(form.sentences),
       message: form.message.trim(),
     })
@@ -55,9 +57,9 @@ export default function Parent({
 
   return (
     <main className="parent">
-      <header className="parent-bar">
+      <header className="page-bar">
         <button type="button" className="btn btn-ghost" onClick={onBack}>
-          ← Back to the races
+          ← Back to camp
         </button>
         <h1>Grown-ups</h1>
       </header>
@@ -66,18 +68,18 @@ export default function Parent({
         <h2>How {family.childName} is doing</h2>
         <dl className="stat-row">
           <div><dt>Days practiced</dt><dd>{progress.days.length}</dd></div>
-          <div><dt>Races finished</dt><dd>{finished} of {levelCount}</dd></div>
-          <div><dt>Stars earned</dt><dd>{totalStars} of {levelCount * 3}</dd></div>
+          <div><dt>Expeditions finished</dt><dd>{finished} of {levelCount}</dd></div>
+          <div><dt>Paw prints earned</dt><dd>{totalStars} of {levelCount * 3}</dd></div>
         </dl>
 
         <h3>Key by key</h3>
         {Object.keys(heat).length === 0 ? (
-          <p className="muted">Keys fill in after a race or two. Each one needs five presses before it is judged.</p>
+          <p className="muted">Keys fill in after an expedition or two. Each one needs five presses before it is judged.</p>
         ) : (
           <p>
             {weak.length > 0 ? <>Needs practice: <strong>{weak.join(', ')}</strong>. </> : 'No trouble keys right now. '}
             {ok.length > 0 && <>Getting there: <strong>{ok.join(', ')}</strong>. </>}
-            Trouble keys come back as a tune-up lap at the end of the key races.
+            Trouble keys come back as a "Follow the tracks" step at the end of the key trail expeditions.
           </p>
         )}
         <Keyboard heat={heat} />
@@ -92,7 +94,7 @@ export default function Parent({
       <section>
         <h2>Family words</h2>
         <p className="muted">
-          These fill the My words races. They are saved in this browser only.
+          These fill the My own words expeditions. They are saved in this browser only.
           {familyEdited ? ' You are using your own edits.' : ' You are using the family file as written.'}
         </p>
         <form className="family-form" onSubmit={save}>
@@ -112,9 +114,13 @@ export default function Parent({
             My favorite things (one word per line)
             <textarea id="f-favorites" rows={7} value={form.favoriteWords} onChange={set('favoriteWords')} />
           </label>
-          <label htmlFor="f-sentences" className="wide">
+          <label htmlFor="f-nature">
+            Wild things we have seen (one word per line)
+            <textarea id="f-nature" rows={7} value={form.natureWords} onChange={set('natureWords')} />
+          </label>
+          <label htmlFor="f-sentences">
             My sentences (one per line, 20 to 40 letters works best)
-            <textarea id="f-sentences" rows={5} value={form.sentences} onChange={set('sentences')} />
+            <textarea id="f-sentences" rows={7} value={form.sentences} onChange={set('sentences')} />
           </label>
           <div className="form-actions wide">
             <button type="submit" className="btn btn-primary">Save words</button>
@@ -149,7 +155,7 @@ export default function Parent({
         <div className="danger">
           {confirmReset ? (
             <>
-              <span>Erase all stars and key history?</span>
+              <span>Erase all paw prints, journal entries and key history?</span>
               <button
                 type="button" className="btn btn-primary"
                 onClick={() => { onResetProgress(); setConfirmReset(false) }}

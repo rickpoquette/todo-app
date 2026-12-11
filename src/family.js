@@ -1,7 +1,7 @@
 // ─────────────────────────────────────────────────────────────
 //  THE FAMILY FILE
 //
-//  Everything Owen types in the "My words" races comes from here.
+//  Everything Owen types in the "My own words" expeditions comes from here.
 //  Change the lists, save the file, and the app picks them up.
 //
 //  You can also edit all of this inside the app on the Grown-ups
@@ -22,14 +22,17 @@ export default {
   // Things he is into right now. Swap these out as he changes.
   favoriteWords: ['pizza', 'soccer', 'bike', 'book', 'game', 'puppy'],
 
+  // Animals, plants and places you have really seen together.
+  natureWords: ['robin', 'squirrel', 'deer', 'frog', 'hawk', 'acorn'],
+
   // Whole sentences about his real life.
   sentences: [
     'I am Owen.',
     'I love my family.',
-    'Dad and I type fast.',
-    'Owen is a fast racer.',
+    'Dad and I like to hike.',
+    'Owen is a nature explorer.',
   ],
 
-  // Shown when he finishes a "My words" race.
+  // Shown when he finishes one of those expeditions.
   message: 'Great typing, Owen! I am proud of you. Love, Dad',
 }

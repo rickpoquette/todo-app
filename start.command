@@ -1,5 +1,5 @@
 #!/bin/bash
-# Double-click this file on a Mac to start Owen's Typing Speedway.
+# Double-click this file on a Mac to start Owen's Animal Expedition.
 # It opens the app in your browser. Close the Terminal window to stop it.
 cd "$(dirname "$0")" || exit 1
 if ! command -v npm >/dev/null; then

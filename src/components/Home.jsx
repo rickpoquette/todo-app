@@ -1,12 +1,18 @@
-import { Car, Stars } from './Art.jsx'
+import { CREATURES } from '../creatures.js'
+import { Paws, Ridge, Scene } from './Art.jsx'
 
-function LevelCard({ level, number, stars, locked, lockedWhy, onStart }) {
+function LevelCard({ level, number, paws, locked, lockedWhy, onStart }) {
+  const creature = CREATURES[level.animal]
+  const met = paws > 0
   return (
     <button type="button" className="level" disabled={locked} onClick={() => onStart(level)}>
+      <Scene id={level.animal} hidden={!met} />
       <span className="level-num">{number}</span>
       <span className="level-text">
         <span className="level-title">{level.title}</span>
-        <span className="level-blurb">{locked ? lockedWhy : level.blurb}</span>
+        <span className="level-blurb">
+          {locked ? lockedWhy : met ? `${creature.habitat} · ${creature.name}` : `${creature.habitat} · Who lives here?`}
+        </span>
       </span>
       <span className="level-foot">
         {level.newKeys ? (
@@ -18,52 +24,54 @@ function LevelCard({ level, number, stars, locked, lockedWhy, onStart }) {
         ) : (
           <span />
         )}
-        <Stars count={stars} />
+        <Paws count={paws} />
       </span>
     </button>
   )
 }
 
-export default function Home({ name, keyLevels, familyLevels, progress, onStart, onParent }) {
-  const totalStars = Object.values(progress.stars).reduce((a, b) => a + b, 0)
-  const days = progress.days.length
+export default function Home({ name, keyLevels, familyLevels, progress, onStart, onJournal, onParent }) {
+  const totalPaws = Object.values(progress.stars).reduce((a, b) => a + b, 0)
+  const met = Object.keys(progress.stars).length
+  const total = keyLevels.length + familyLevels.length
 
   return (
     <main className="home">
       <header className="hero">
         <div className="hero-inner">
-          <div>
-            <h1>{name}&rsquo;s Typing Speedway</h1>
-            <p>Pick a race. Every right key moves your car.</p>
-          </div>
-          <div className="hero-car">
-            <Car />
+          <div className="hero-words">
+            <h1>{name}&rsquo;s Animal Expedition</h1>
+            <p>Pick an expedition. Every right key moves your animal.</p>
           </div>
           <dl className="tally">
             <div>
-              <dt>Stars</dt>
-              <dd>{totalStars}</dd>
+              <dt>Animals met</dt>
+              <dd>{met} <small>of {total}</small></dd>
             </div>
             <div>
-              <dt>{days === 1 ? 'Race day' : 'Race days'}</dt>
-              <dd>{days}</dd>
+              <dt>Paw prints</dt>
+              <dd>{totalPaws}</dd>
             </div>
           </dl>
+          <button type="button" className="btn btn-journal" onClick={onJournal}>
+            My field journal
+          </button>
         </div>
+        <Ridge />
       </header>
 
       <div className="home-body">
         <section>
-          <h2>Learn the keys</h2>
+          <h2>The key trail</h2>
           <div className="levels">
             {keyLevels.map((level, i) => (
               <LevelCard
                 key={level.id}
                 level={level}
                 number={i + 1}
-                stars={progress.stars[level.id] || 0}
+                paws={progress.stars[level.id] || 0}
                 locked={i > 0 && !progress.stars[keyLevels[i - 1].id]}
-                lockedWhy={`Finish race ${i} first`}
+                lockedWhy={`Finish expedition ${i} first`}
                 onStart={onStart}
               />
             ))}
@@ -71,14 +79,14 @@ export default function Home({ name, keyLevels, familyLevels, progress, onStart,
         </section>
 
         <section>
-          <h2>My words</h2>
+          <h2>My own words</h2>
           <div className="levels">
             {familyLevels.map((level, i) => (
               <LevelCard
                 key={level.id}
                 level={level}
-                number={'ABC'[i]}
-                stars={progress.stars[level.id] || 0}
+                number={'ABCD'[i]}
+                paws={progress.stars[level.id] || 0}
                 locked={level.items.length === 0}
                 lockedWhy="A grown-up needs to add words"
                 onStart={onStart}
