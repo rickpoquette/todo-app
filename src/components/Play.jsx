@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { keyFor, matches, hintFor } from '../keyboard.js'
+import { keyFor, matches, hintFor, spokenKey } from '../keyboard.js'
 import { sfx } from '../sound.js'
+import { speak, stopSpeaking } from '../speech.js'
 import Keyboard from './Keyboard.jsx'
 import Hand from './Hands.jsx'
 import { CREATURES } from '../creatures.js'
@@ -17,6 +18,7 @@ export default function Play({ level, prompts, settings, onFinish, onQuit, onTog
   const [betweenLaps, setBetweenLaps] = useState(false)
   const stats = useRef({ hit: 0, miss: 0, keys: {} })
   const timers = useRef([])
+  const coachedAt = useRef(null)
 
   const text = prompts[lap].text
   const totalChars = useMemo(() => prompts.reduce((n, p) => n + p.text.length, 0), [prompts])
@@ -26,8 +28,16 @@ export default function Play({ level, prompts, settings, onFinish, onQuit, onTog
 
   useEffect(() => {
     const pending = timers.current
-    return () => pending.forEach(clearTimeout)
+    return () => {
+      pending.forEach(clearTimeout)
+      stopSpeaking()
+    }
   }, [])
+
+  // Read each step's words aloud as it starts.
+  useEffect(() => {
+    speak(prompts[lap].say)
+  }, [prompts, lap])
 
   useEffect(() => {
     const later = (fn, ms) => timers.current.push(setTimeout(fn, ms))
@@ -50,6 +60,12 @@ export default function Play({ level, prompts, settings, onFinish, onQuit, onTog
       if (!matches(e.key, expected, strict)) {
         record(base, 'miss')
         sfx.bad()
+        // Coach out loud on the first slip at each letter, not every mash.
+        const here = `${lap}:${pos}`
+        if (coachedAt.current !== here) {
+          coachedAt.current = here
+          speak(`${spokenKey(expected)}. ${hintFor(expected, strict)}.`)
+        }
         setWrong((w) => ({ key: e.key.toLowerCase(), count: w.count + 1, at: `${lap}:${pos}` }))
         later(() => setWrong((w) => ({ ...w, key: null })), 350)
         return

@@ -15,7 +15,7 @@ function keyHeat(keys) {
 }
 
 export default function Parent({
-  progress, family, familyEdited, levelCount,
+  progress, family, familyEdited, levelCount, savedToFile,
   onSaveFamily, onResetFamily, onSettings, onResetProgress, onBack,
 }) {
   const [form, setForm] = useState({
@@ -72,6 +72,12 @@ export default function Parent({
           <div><dt>Paw prints earned</dt><dd>{totalStars} of {levelCount * 3}</dd></div>
         </dl>
 
+        <p className="muted">
+          {savedToFile
+            ? 'Progress is saved on this computer in data/progress.json, and in this browser.'
+            : 'Progress is saved in this browser only. Run the app from the Mac to also save it to a file.'}
+        </p>
+
         <h3>Key by key</h3>
         {Object.keys(heat).length === 0 ? (
           <p className="muted">Keys fill in after an expedition or two. Each one needs five presses before it is judged.</p>
@@ -94,7 +100,7 @@ export default function Parent({
       <section>
         <h2>Family words</h2>
         <p className="muted">
-          These fill the My own words expeditions. They are saved in this browser only.
+          These fill the My own words expeditions. They are saved with his progress.
           {familyEdited ? ' You are using your own edits.' : ' You are using the family file as written.'}
         </p>
         <form className="family-form" onSubmit={save}>
@@ -142,6 +148,14 @@ export default function Parent({
             onChange={(e) => onSettings({ sound: e.target.checked })}
           />
           Sounds
+        </label>
+        <label className="check" htmlFor="s-speech">
+          <input
+            id="s-speech" type="checkbox" checked={settings.speech} disabled={!settings.sound}
+            onChange={(e) => onSettings({ speech: e.target.checked })}
+          />
+          Read aloud
+          <span className="muted"> (says the words, the finger to use after a slip, and the animal facts)</span>
         </label>
         <label className="check" htmlFor="s-caps">
           <input

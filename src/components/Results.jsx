@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { CREATURES } from '../creatures.js'
 import { keyLabel } from '../keyboard.js'
+import { speak, stopSpeaking, canSpeak } from '../speech.js'
 import { Confetti, Paws, Scene } from './Art.jsx'
 
 const CHEERS = { 3: 'Amazing exploring!', 2: 'Great expedition!', 1: 'You made it!' }
@@ -9,6 +10,18 @@ export default function Results({ name, level, result, nextLevel, message, onAga
   const { stars, hit, miss, tricky, firstMeeting, best } = result
   const creature = CREATURES[level.animal]
   const primary = nextLevel ? onNext : onHome
+  const heading = firstMeeting ? `You met the ${creature.name.toLowerCase()}!` : CHEERS[stars]
+  const facts = best >= 3 ? creature.facts : creature.facts.slice(0, 1)
+  const readAloud = [heading, ...facts, message].filter(Boolean).join(' ')
+
+  useEffect(() => {
+    // Let the fanfare finish first.
+    const timer = setTimeout(() => speak(readAloud), 900)
+    return () => {
+      clearTimeout(timer)
+      stopSpeaking()
+    }
+  }, [readAloud])
 
   // Enter moves on, but not right away: he may still be mashing keys.
   useEffect(() => {
@@ -35,7 +48,7 @@ export default function Results({ name, level, result, nextLevel, message, onAga
         <p className="results-level">
           {firstMeeting ? 'New in your field journal' : creature.habitat}
         </p>
-        <h1>{firstMeeting ? `You met the ${creature.name.toLowerCase()}!` : CHEERS[stars]}</h1>
+        <h1>{heading}</h1>
         <Paws count={stars} size="lg" />
 
         <p className="fact">{creature.facts[0]}</p>
@@ -75,7 +88,17 @@ export default function Results({ name, level, result, nextLevel, message, onAga
             </button>
           )}
         </div>
-        <p className="results-enter">Or press Enter to keep going</p>
+        <p className="results-enter">
+          Or press Enter to keep going
+          {canSpeak() && (
+            <>
+              {' · '}
+              <button type="button" className="link" onClick={() => speak(readAloud)}>
+                Read it to me again
+              </button>
+            </>
+          )}
+        </p>
       </div>
     </main>
   )

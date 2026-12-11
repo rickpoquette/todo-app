@@ -71,6 +71,15 @@ export function matches(pressed, expected, strictCapitals) {
   return !strictCapitals && pressed.toLowerCase() === expected.toLowerCase()
 }
 
+const SPOKEN = {
+  ' ': 'space', ';': 'semicolon', ',': 'comma', '.': 'period', "'": 'apostrophe',
+  '/': 'slash', '?': 'question mark', '!': 'exclamation mark', ':': 'colon',
+  '-': 'dash', '"': 'quote',
+}
+
+/** How to say a key out loud. A capital letter is read as its name. */
+export const spokenKey = (ch) => SPOKEN[ch] || ch.toUpperCase()
+
 export function keyLabel(base) {
   return base === ' ' ? 'Space' : base.toUpperCase()
 }

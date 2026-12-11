@@ -1,4 +1,4 @@
-import { sanitize } from './keyboard.js'
+import { sanitize, spokenKey } from './keyboard.js'
 
 // The key trail. Each expedition adds two keys or practices words made only
 // from keys learned so far, and meets one animal (see creatures.js).
@@ -125,7 +125,13 @@ function keyLevelPrompts(level, keyStats) {
     }
   }
 
-  const out = prompts.map((text) => ({ text }))
+  // `say` is what gets read aloud when the step starts: the new keys on
+  // the first step, and any real words. Letter drills are not read.
+  const isWords = (text) => text.split(' ').every((w) => level.words?.includes(w))
+  const out = prompts.map((text, i) => {
+    if (i === 0 && level.newKeys) return { text, say: `Find ${level.newKeys.map(spokenKey).join(' and ')}.` }
+    return isWords(text) ? { text, say: text.replace(' ', ', ') } : { text }
+  })
   const weak = weakKeys(keyStats, level.pool)
   if (weak.length) {
     const keys = weak.length > 1 ? weak : [weak[0], pick(level.pool.filter((k) => k !== weak[0]))]
@@ -136,11 +142,11 @@ function keyLevelPrompts(level, keyStats) {
 
 function familyLevelPrompts(level) {
   if (level.source === 'sentences') {
-    return shuffle(level.items).slice(0, 5).map((text) => ({ text }))
+    return shuffle(level.items).slice(0, 5).map((text) => ({ text, say: text }))
   }
   return shuffle(level.items)
     .slice(0, 8)
-    .map((word) => ({ text: word.length <= 5 ? `${word} ${word}` : word }))
+    .map((word) => ({ text: word.length <= 5 ? `${word} ${word}` : word, say: word }))
 }
 
 export function buildPrompts(level, keyStats) {

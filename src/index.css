@@ -80,6 +80,8 @@ kbd {
 .btn:hover { transform: translateY(-1px); box-shadow: 0 5px 0 var(--ink); }
 .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
 .btn-primary { background: var(--accent); color: #fff; font-size: 1.15rem; }
+.btn-small { font-size: .9rem; padding: .35em .9em; box-shadow: 0 3px 0 var(--ink); justify-self: start; }
+.link { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .btn-ghost { background: transparent; border-color: transparent; box-shadow: none; text-decoration: underline; text-underline-offset: 4px; }
 .btn-ghost:hover, .btn-ghost:active { box-shadow: none; transform: none; background: rgb(22 33 46 / .08); }
 

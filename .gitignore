@@ -24,3 +24,6 @@ dist-ssr
 *.sw?
 
 .env
+
+# Owen's saved progress (written by the local server)
+data/

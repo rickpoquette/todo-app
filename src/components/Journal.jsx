@@ -1,8 +1,12 @@
 import { CREATURES } from '../creatures.js'
+import { useEffect } from 'react'
+import { speak, stopSpeaking, canSpeak } from '../speech.js'
 import { Paws, Scene } from './Art.jsx'
 
 export default function Journal({ name, levels, progress, onBack }) {
   const met = levels.filter((l) => progress.stars[l.id]).length
+
+  useEffect(() => stopSpeaking, [])
 
   return (
     <main className="journal">
@@ -42,6 +46,15 @@ export default function Journal({ name, levels, progress, onBack }) {
                 <p className="fact">{c.facts[1]}</p>
               ) : (
                 <p className="fact fact-locked">Earn 3 paw prints to unlock a secret fact.</p>
+              )}
+              {canSpeak() && (
+                <button
+                  type="button"
+                  className="btn btn-small"
+                  onClick={() => speak([c.name, ...c.facts.slice(0, paws >= 3 ? 2 : 1)].join('. '))}
+                >
+                  Read to me
+                </button>
               )}
             </article>
           )

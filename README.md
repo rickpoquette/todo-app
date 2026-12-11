@@ -13,8 +13,14 @@ stop it.
 
 From a terminal: `npm install`, then `npm run dev`.
 
-Everything runs on this computer. Progress is saved in the browser, so use
-the same browser each time.
+Everything runs on this computer. Progress is saved to a file,
+`data/progress.json`, so it survives clearing the browser or switching to
+another one. The previous save is kept beside it as `progress.json.bak`.
+Copy the `data` folder to back it up or move it to another computer.
+
+The app reads to Owen using the Mac's built-in voice: the words he is about
+to type, which finger to use after a slip, and the animal facts. Turn it
+off under Sounds on the Grown-ups page.
 
 ## Make it ours
 
@@ -42,6 +48,11 @@ the same browser each time.
 | `src/creatures.js` | Animals, habitats and facts |
 | `src/levels.js` | The expeditions and how their steps are built |
 | `src/keyboard.js` | Keyboard layout and finger map |
+| `src/storage.js`, `server/saveFile.js` | Saving progress in the browser and to the file |
+| `src/speech.js` | Reading aloud |
 | `src/components/Animal.jsx` | The animal drawings |
 | `src/components/` | The screens |
 | `src/index.css` | All styling |
+
+`vercel.json` turns off Vercel's automatic deploys for this repo, so the app
+stays local.
