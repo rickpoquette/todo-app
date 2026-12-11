@@ -113,7 +113,8 @@ function shuffle(list) {
 }
 
 // Random letters sometimes spell things a child should not be typing.
-const NOT_FOR_KIDS = /ass|sex|fuk|fuc|fag|dik|dic|tit|cum|nig|kkk|sht|kil|die|gay|jew|hel|dam/
+// (One key repeated, like the "kkk" in a first drill, is left alone.)
+const NOT_FOR_KIDS = /ass|sex|fuk|fuc|fag|dik|dic|tit|cum|nig|sht|kil|die|gay|jew|hel|dam/
 
 function clump(keys, length) {
   for (let attempt = 0; attempt < 20; attempt++) {

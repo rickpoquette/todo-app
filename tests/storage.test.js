@@ -72,6 +72,31 @@ describe('saved progress', () => {
     expect(mergeSaves(later, reset).progress.stars).toEqual({ k1: 2 })
   })
 
+  it('is not undone by a setting changed in a tab that never saw the reset', () => {
+    const reset = { progress: emptyProgress(normalizeProgress({})), familyEdits: null, familyAt: 0, savedAt: Date.now() }
+    // An old tab in another browser: earned long ago, sound toggled just now.
+    const stale = save({ stars: { k1: 3, k2: 3 }, days: ['2026-12-01'], earnedAt: 50, settingsAt: Date.now() + 9000 }, Date.now() + 9000)
+    for (const merged of [mergeSaves(reset, stale), mergeSaves(stale, reset)]) {
+      expect(merged.progress.stars).toEqual({})
+      expect(merged.progress.days).toEqual([])
+    }
+  })
+
+  it('settles with every kind of timestamp in play', () => {
+    const a = save({ stars: { k2: 1, k1: 3 }, keys: { j: { hit: 9, miss: 0 }, f: { hit: 2, miss: 2 } }, settingsAt: 300, resetAt: 40, earnedAt: 90, settings: { sound: false } }, 100, { childName: 'A' }, 20)
+    const b = save({ stars: { k1: 1, k3: 2 }, keys: { f: { hit: 8, miss: 1 }, d: { hit: 1, miss: 0 } }, settingsAt: 200, resetAt: 40, earnedAt: 150 }, 200, { childName: 'B' }, 80)
+    const first = mergeSaves(a, b)
+    const second = mergeSaves(b, a)
+    expect(first.progress.stars).toEqual(second.progress.stars)
+    expect(first.familyEdits).toEqual({ childName: 'B' })
+    expect(first.progress.settings.sound).toBe(false)
+    for (const merged of [first, second]) {
+      for (const other of [a, b, first, second]) {
+        expect(sameSave(mergeSaves(merged, other), merged)).toBe(true)
+      }
+    }
+  })
+
   it('settles: merging the result back in changes nothing', () => {
     const a = save({ stars: { k1: 3 }, days: ['2026-12-10'] }, 100)
     const b = save({ stars: { k2: 2 }, days: ['2026-12-11'] }, 200)

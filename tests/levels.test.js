@@ -37,6 +37,9 @@ describe('the key trail', () => {
       for (const level of [...KEY_LEVELS, ...familyLevels(family)]) {
         const prompts = buildPrompts(level, run % 2 ? struggling : {})
         expect(prompts.length, level.id).toBeGreaterThan(3)
+        // Random letter drills must not spell anything rude
+        // (real words such as "glass" are read aloud, so they carry `say`)
+        for (const p of prompts.filter((p) => !p.say)) expect(p.text).not.toMatch(/ass|sex|tit|cum|die|kil/)
         for (const p of prompts) {
           expect(p.text, level.id).toMatch(/^\S.*\S$/)
           expect(p.text).not.toContain('undefined')
@@ -94,6 +97,25 @@ describe("today's visit", () => {
       for (const p of buildPrompts(level, {})) expect(typeable(p.text, level.pool), p.text).toBe(true)
     }
     for (const p of buildPrompts(dailyLevel({ k1: 1 }, '2026-12-11'), {})) expect(p.text).toMatch(/^[fj ]+$/)
+  })
+
+  it('builds typeable steps from any mix of finished expeditions', () => {
+    const struggling = Object.fromEntries(KEY_LEVELS.at(-1).pool.map((k) => [k, { recent: '0000011' }]))
+    const mixes = [
+      ...KEY_LEVELS.map((level) => ({ [level.id]: 2 })), // one alone, even a late one
+      ...KEY_LEVELS.map((_, i) => Object.fromEntries(KEY_LEVELS.slice(0, i + 1).map((l) => [l.id, 3]))),
+    ]
+    for (const stars of mixes) {
+      for (const stats of [{}, struggling]) {
+        const level = dailyLevel(stars, '2026-12-11')
+        const prompts = buildPrompts(level, stats)
+        expect(prompts.length).toBeGreaterThan(1)
+        for (const p of prompts) {
+          expect(p.text).toMatch(/^\S.*\S$/)
+          expect(typeable(p.text, level.pool), `${Object.keys(stars)}: ${p.text}`).toBe(true)
+        }
+      }
+    }
   })
 
   it('counts days in a row', () => {
