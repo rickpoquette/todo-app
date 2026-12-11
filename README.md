@@ -23,6 +23,11 @@ The app reads to Owen using the Mac's built-in voice: the words he is about
 to type, which finger to use after a slip, and the animal facts. Turn it
 off under Sounds on the Grown-ups page.
 
+## Check it
+
+`npm test` runs the checks on the lessons, the keyboard map and the save
+logic. `npm run lint` checks the code style.
+
 ## Make it ours
 
 - `src/family.js` is the family file: Owen's name, family words, favorite
@@ -40,6 +45,9 @@ off under Sounds on the Grown-ups page.
   capital letters with Shift, then periods, commas and question marks.
   He needs two paw prints (85% of keys right) to open the next one. Keys
   he has been missing lately come back as "Follow the tracks" steps.
+- **Today's visit**: a short mixed review of the keys he knows, with a
+  different animal he has met waiting each day. The home screen counts
+  the days in a row he has practiced.
 - **My own words**: four expeditions built from the family file.
 - **Field journal**: every animal he has met, with one fact, and a second
   fact for earning three paw prints.
@@ -56,6 +64,7 @@ off under Sounds on the Grown-ups page.
 | `src/components/Animal.jsx` | The animal drawings |
 | `src/components/` | The screens |
 | `src/index.css` | All styling |
+| `tests/` | Automated checks |
 
 `vercel.json` turns off Vercel's automatic deploys for this repo, so the app
 stays local.

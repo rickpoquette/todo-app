@@ -5,6 +5,7 @@ import { speak, stopSpeaking, canSpeak } from '../speech.js'
 import { Confetti, Paws, Scene } from './Art.jsx'
 
 const CHEERS = { 3: 'Amazing exploring!', 2: 'Great expedition!', 1: 'You made it!' }
+const article = (name) => (/^[aeiou]/i.test(name) ? 'an' : 'a')
 
 export default function Results({
   name, level, result, nextLevel, needsMorePaws, message, onAgain, onNext, onHome, onJournal,
@@ -12,7 +13,9 @@ export default function Results({
   const { stars, hit, miss, tricky, firstMeeting, best } = result
   const creature = CREATURES[level.animal]
   const primary = nextLevel ? onNext : needsMorePaws ? onAgain : onHome
-  const heading = firstMeeting ? `You met the ${creature.name.toLowerCase()}!` : CHEERS[stars]
+  const isVisit = level.track === 'daily'
+  const animal = creature.name.toLowerCase()
+  const heading = isVisit ? `You visited the ${animal}!` : firstMeeting ? `You met ${article(animal)} ${animal}!` : CHEERS[stars]
   const facts = best >= 3 ? creature.facts : creature.facts.slice(0, 1)
   const nudge = needsMorePaws ? 'Earn 2 paw prints here to open the next expedition. You can do it!' : ''
   const readAloud = [heading, ...facts, nudge, message].filter(Boolean).join(' ')
@@ -49,7 +52,7 @@ export default function Results({
       <div className="results-card">
         <Scene id={level.animal} className="scene-big" />
         <p className="results-level">
-          {firstMeeting ? 'New in your field journal' : creature.habitat}
+          {isVisit ? "Today's visit" : firstMeeting ? 'New in your field journal' : creature.habitat}
         </p>
         <h1>{heading}</h1>
         <Paws count={stars} size="lg" />
@@ -58,7 +61,7 @@ export default function Results({
         {best >= 3 ? (
           <p className="fact">{creature.facts[1]}</p>
         ) : (
-          <p className="fact fact-locked">Earn 3 paw prints here to unlock a secret fact.</p>
+          !isVisit && <p className="fact fact-locked">Earn 3 paw prints here to unlock a secret fact.</p>
         )}
 
         <p className="results-score">

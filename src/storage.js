@@ -16,9 +16,11 @@ const EMPTY = {
   stars: {}, // levelId → best paw prints (1 to 3)
   keys: {}, // key → { hit, miss }
   days: [], // 'YYYY-MM-DD' for each day with a finished expedition
+  visits: [], // 'YYYY-MM-DD' for each day he finished Today's visit
   settings: { sound: true, speech: true, strictCapitals: false },
   settingsAt: 0, // when the settings were last changed
   resetAt: 0, // when progress was last started over
+  earnedAt: 0, // when an expedition was last finished
 }
 
 function read(key) {
@@ -49,6 +51,7 @@ export function normalizeProgress(saved) {
     stars: isObject(p.stars) ? p.stars : {},
     keys: isObject(p.keys) ? p.keys : {},
     days: Array.isArray(p.days) ? p.days : [],
+    visits: Array.isArray(p.visits) ? p.visits : [],
     settings: { ...EMPTY.settings, ...(isObject(p.settings) ? p.settings : {}) },
   }
 }
@@ -117,7 +120,8 @@ export async function loadBackup() {
 /**
  * Write the save file. `basedOn` is the file's savedAt as this tab last
  * saw it. Resolves to { ok: true }, or { ok: false, conflict } with the
- * newer save another tab wrote, or { ok: false } if the server is gone.
+ * newer save another tab wrote, or { ok: false, status } if it failed
+ * (status 0 means the server could not be reached).
  */
 export async function saveFile(state, basedOn) {
   try {
@@ -131,9 +135,9 @@ export async function saveFile(state, basedOn) {
       const file = await res.json()
       if (isObject(file) && isObject(file.progress)) return { ok: false, conflict: fromFile(file) }
     }
-    return { ok: res.ok }
+    return { ok: res.ok, status: res.status }
   } catch {
-    return { ok: false }
+    return { ok: false, status: 0 } // could not reach the server at all
   }
 }
 
@@ -148,8 +152,10 @@ const presses = (stat) => (stat?.hit || 0) + (stat?.miss || 0)
  * at" time, and the copy that changed them last wins. Finishing an
  * expedition in an old tab therefore cannot undo a newer word edit.
  *
- * Starting progress over wipes what a copy earned before the reset, but
- * only if that copy was also last saved before it.
+ * Starting progress over wipes what a copy earned before the reset. A
+ * copy that has not heard of the reset keeps its progress only if it
+ * finished an expedition after it. (Saves from before `earnedAt` existed
+ * fall back to when they were last saved.)
  */
 export function mergeSaves(a, b) {
   const newer = b.savedAt >= a.savedAt ? b : a
@@ -157,8 +163,8 @@ export function mergeSaves(a, b) {
 
   const resetAt = Math.max(a.progress.resetAt, b.progress.resetAt)
   const earned = (copy) =>
-    copy.progress.resetAt < resetAt && copy.savedAt < resetAt
-      ? { stars: {}, keys: {}, days: [] }
+    copy.progress.resetAt < resetAt && (copy.progress.earnedAt || copy.savedAt) < resetAt
+      ? { stars: {}, keys: {}, days: [], visits: [] }
       : copy.progress
   const [x, y] = [earned(a), earned(b)]
 
@@ -168,17 +174,19 @@ export function mergeSaves(a, b) {
   for (const [key, stat] of Object.entries(y.keys)) {
     if (!keys[key] || presses(stat) > presses(keys[key])) keys[key] = stat
   }
-  const days = [...new Set([...x.days, ...y.days])].sort()
+  const union = (field) => [...new Set([...x[field], ...y[field]])].sort()
 
   return {
     progress: {
       ...a.progress,
       stars,
       keys,
-      days,
+      days: union('days'),
+      visits: union('visits'),
       settings: latest(a.progress.settingsAt, b.progress.settingsAt).progress.settings,
       settingsAt: Math.max(a.progress.settingsAt, b.progress.settingsAt),
       resetAt,
+      earnedAt: Math.max(a.progress.earnedAt, b.progress.earnedAt),
     },
     familyEdits: latest(a.familyAt, b.familyAt).familyEdits,
     familyAt: Math.max(a.familyAt, b.familyAt),

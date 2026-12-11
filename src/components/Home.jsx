@@ -1,5 +1,5 @@
 import { CREATURES } from '../creatures.js'
-import { isLocked, PAWS_TO_UNLOCK } from '../levels.js'
+import { isLocked, dayStreak, PAWS_TO_UNLOCK } from '../levels.js'
 import { Paws, Ridge, Scene } from './Art.jsx'
 
 function LevelCard({ level, number, paws, locked, lockedWhy, onStart }) {
@@ -31,10 +31,14 @@ function LevelCard({ level, number, paws, locked, lockedWhy, onStart }) {
   )
 }
 
-export default function Home({ name, keyLevels, familyLevels, progress, onStart, onJournal, onParent }) {
+export default function Home({
+  name, keyLevels, familyLevels, daily, today, progress, onStart, onJournal, onParent,
+}) {
   const totalPaws = Object.values(progress.stars).reduce((a, b) => a + b, 0)
   const met = Object.keys(progress.stars).length
   const total = keyLevels.length + familyLevels.length
+  const streak = dayStreak(progress.days, today)
+  const visitedToday = progress.visits.includes(today)
 
   return (
     <main className="home">
@@ -53,6 +57,10 @@ export default function Home({ name, keyLevels, familyLevels, progress, onStart,
               <dt>Paw prints</dt>
               <dd>{totalPaws}</dd>
             </div>
+            <div>
+              <dt>Days in a row</dt>
+              <dd>{streak}</dd>
+            </div>
           </dl>
           <button type="button" className="btn btn-journal" onClick={onJournal}>
             My field journal
@@ -62,6 +70,23 @@ export default function Home({ name, keyLevels, familyLevels, progress, onStart,
       </header>
 
       <div className="home-body">
+        {daily && (
+          <button type="button" className="visit" onClick={() => onStart(daily)}>
+            <Scene id={daily.animal} />
+            <span className="visit-text">
+              <span className="visit-title">
+                {visitedToday ? 'You visited today!' : `Today's visit: the ${CREATURES[daily.animal].name.toLowerCase()}`}
+              </span>
+              <span className="visit-blurb">
+                {visitedToday
+                  ? `Come back tomorrow to see who is waiting. Visits so far: ${progress.visits.length}`
+                  : 'A quick mix of the keys you know. A different animal waits every day.'}
+              </span>
+            </span>
+            <span className="visit-go">{visitedToday ? 'Visit again' : 'Go'}</span>
+          </button>
+        )}
+
         <section>
           <h2>The key trail</h2>
           <div className="levels">
