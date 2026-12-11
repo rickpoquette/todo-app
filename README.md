@@ -15,7 +15,8 @@ From a terminal: `npm install`, then `npm run dev`.
 
 Everything runs on this computer. Progress is saved to a file,
 `data/progress.json`, so it survives clearing the browser or switching to
-another one. The previous save is kept beside it as `progress.json.bak`.
+another one. A copy from the start of the day is kept beside it as
+`progress.json.bak`.
 Copy the `data` folder to back it up or move it to another computer.
 
 The app reads to Owen using the Mac's built-in voice: the words he is about

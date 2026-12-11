@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import familyFile from './family.js'
 import { KEY_LEVELS, familyLevels, buildPrompts, starsFor } from './levels.js'
-import { loadLocal, saveLocal, loadFile, saveFile, emptyProgress, today } from './storage.js'
+import {
+  loadLocal, saveLocal, loadFile, saveFile, mergeSaves, sameSave, emptyProgress, today,
+} from './storage.js'
 import { setSoundEnabled, unlockSound, sfx } from './sound.js'
 import { setSpeechEnabled } from './speech.js'
 import Home from './components/Home.jsx'
@@ -15,6 +17,9 @@ export default function App() {
   // when it last changed (so the newer of browser and file can win).
   const [saved, setSaved] = useState(loadLocal)
   const [fileReady, setFileReady] = useState(false)
+  const [formVersion, setFormVersion] = useState(0)
+  const fileSavedAt = useRef(0) // the save file's timestamp as this tab last saw it
+  const lastSent = useRef('')
   const { progress, familyEdits } = saved
 
   const setProgress = useCallback((change) => {
@@ -31,12 +36,16 @@ export default function App() {
   const family = useMemo(() => ({ ...familyFile, ...familyEdits }), [familyEdits])
   const myWordLevels = useMemo(() => familyLevels(family), [family])
 
-  // On the Mac, a save file may hold newer progress than this browser.
+  // On the Mac, a save file may hold progress this browser has not seen.
+  // Fold it in rather than picking one, so nothing earned is lost.
   useEffect(() => {
     let cancelled = false
     loadFile().then(({ available, state }) => {
       if (cancelled || !available) return
-      if (state) setSaved((s) => (state.savedAt > s.savedAt ? state : s))
+      if (state) {
+        fileSavedAt.current = state.savedAt
+        setSaved((s) => mergeSaves(s, state))
+      }
       setFileReady(true)
     })
     return () => {
@@ -44,11 +53,39 @@ export default function App() {
     }
   }, [])
 
+  // Another tab of the app saved: fold its copy in too.
+  useEffect(() => {
+    const onStorage = (e) => {
+      if (e.key && !e.key.startsWith('owen-typing:')) return
+      setSaved((s) => {
+        const merged = mergeSaves(s, loadLocal())
+        return sameSave(merged, s) ? s : merged
+      })
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [])
+
   // Nothing is written to the file until it has been read, so a fresh
   // browser can never wipe out an existing save.
   useEffect(() => {
     saveLocal(saved)
-    if (fileReady) saveFile(saved)
+    if (!fileReady) return
+    const text = JSON.stringify(saved)
+    if (text === lastSent.current) return
+    lastSent.current = text
+
+    saveFile(saved, fileSavedAt.current).then(({ ok, conflict }) => {
+      if (ok) {
+        fileSavedAt.current = Math.max(fileSavedAt.current, saved.savedAt)
+      } else if (conflict) {
+        // Another tab got there first. Fold its save in and write again.
+        fileSavedAt.current = conflict.savedAt
+        setSaved((s) => ({ ...mergeSaves(conflict, s), savedAt: Math.max(Date.now(), conflict.savedAt + 1) }))
+      } else {
+        setFileReady(false) // the local server has gone away
+      }
+    })
   }, [saved, fileReady])
 
   useEffect(() => {
@@ -148,14 +185,17 @@ export default function App() {
   if (screen.name === 'parent') {
     return (
       <Parent
-        key={familyEdits ? 'edited' : 'file'}
+        key={formVersion}
         progress={progress}
         family={family}
         familyEdited={Boolean(familyEdits)}
         levelCount={KEY_LEVELS.length + myWordLevels.length}
         savedToFile={fileReady}
         onSaveFamily={setFamilyEdits}
-        onResetFamily={() => setFamilyEdits(null)}
+        onResetFamily={() => {
+          setFamilyEdits(null)
+          setFormVersion((v) => v + 1) // refill the form from the family file
+        }}
         onSettings={setSettings}
         onResetProgress={() => setProgress(emptyProgress(progress.settings))}
         onBack={goHome}
