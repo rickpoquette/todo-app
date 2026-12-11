@@ -16,7 +16,7 @@ From a terminal: `npm install`, then `npm run dev`.
 Everything runs on this computer. Progress is saved to a file,
 `data/progress.json`, so it survives clearing the browser or switching to
 another one. A copy from the start of the day is kept beside it as
-`progress.json.bak`.
+`progress.json.bak`, and the Grown-ups page can bring that backup back.
 Copy the `data` folder to back it up or move it to another computer.
 
 The app reads to Owen using the Mac's built-in voice: the words he is about
@@ -34,10 +34,12 @@ off under Sounds on the Grown-ups page.
 
 ## What's inside
 
-- **The key trail**: eleven expeditions. The first seven cover the home
-  row two keys at a time; the last four add E I, R O, T N and U W and use
-  animal words. Each one unlocks the next. Keys he misses often come back
-  as a "Follow the tracks" step.
+- **The key trail**: seventeen expeditions that cover the whole keyboard.
+  The first seven teach the home row two keys at a time; the next eight
+  add the other letters and use animal words; the last two practice
+  capital letters with Shift, then periods, commas and question marks.
+  He needs two paw prints (85% of keys right) to open the next one. Keys
+  he has been missing lately come back as "Follow the tracks" steps.
 - **My own words**: four expeditions built from the family file.
 - **Field journal**: every animal he has met, with one fact, and a second
   fact for earning three paw prints.

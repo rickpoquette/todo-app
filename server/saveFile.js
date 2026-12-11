@@ -43,7 +43,9 @@ export default function saveFile({ file = 'data/progress.json' } = {}) {
     res.setHeader('Cache-Control', 'no-store')
 
     if (req.method === 'GET') {
-      fs.readFile(target, 'utf8', (err, text) => {
+      // ?backup=1 asks for the copy kept from the start of the day.
+      const wanted = /[?&]backup=1/.test(req.url) ? `${target}.bak` : target
+      fs.readFile(wanted, 'utf8', (err, text) => {
         if (err) {
           res.statusCode = err.code === 'ENOENT' ? 204 : 500
           return res.end()

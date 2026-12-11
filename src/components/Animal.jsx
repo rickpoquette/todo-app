@@ -214,6 +214,105 @@ const ART = {
     </>
   ),
 
+  camel: () => {
+    const coat = '#c9a06a'
+    return (
+      <>
+        <path d="M29 42 Q20 50 23 62" fill="none" stroke={coat} strokeWidth="3" strokeLinecap="round" />
+        {[34, 43, 67, 76].map((x) => (
+          <rect key={x} x={x} y="50" width="6" height="26" rx="3" fill="#b58c58" />
+        ))}
+        <ellipse cx="46" cy="33" rx="11" ry="11" fill={coat} />
+        <ellipse cx="66" cy="33" rx="11" ry="11" fill={coat} />
+        <ellipse cx="56" cy="46" rx="29" ry="12" fill={coat} />
+        <polygon points="76,48 85,18 95,20 90,50" fill={coat} />
+        <circle cx="89" cy="12" r="3.2" fill={coat} />
+        <ellipse cx="98" cy="19" rx="12" ry="7.5" fill={coat} />
+        <circle cx="108" cy="18" r="1.6" fill={INK} />
+        <Eye x={99} y={16} />
+      </>
+    )
+  },
+
+  penguin: () => (
+    <>
+      <ellipse cx="53" cy="75" rx="9" ry="3.5" fill="#f5a623" />
+      <ellipse cx="68" cy="75" rx="9" ry="3.5" fill="#f5a623" />
+      <ellipse cx="58" cy="47" rx="21" ry="28" fill="#23303d" />
+      <ellipse cx="63" cy="51" rx="13" ry="21" fill="#fff" />
+      <ellipse cx="44" cy="47" rx="6" ry="18" fill="#161f29" transform="rotate(10 44 47)" />
+      <circle cx="62" cy="19" r="13.5" fill="#23303d" />
+      <ellipse cx="67" cy="23" rx="6" ry="5.5" fill="#fff" />
+      <polygon points="73,16 88,21 73,25" fill="#f5a623" />
+      <circle cx="67" cy="16" r="3" fill="#fff" />
+      <Eye x={68} y={16} r={1.7} />
+    </>
+  ),
+
+  beaver: () => (
+    <>
+      <ellipse cx="17" cy="58" rx="16" ry="6.5" fill="#4a3524" />
+      <path d="M8 55 L26 61 M8 61 L26 55 M17 52 L17 64" stroke="#63483a" strokeWidth="1.2" />
+      <ellipse cx="44" cy="71" rx="10" ry="4" fill="#63412a" />
+      <ellipse cx="72" cy="71" rx="8" ry="4" fill="#63412a" />
+      <ellipse cx="54" cy="51" rx="29" ry="18" fill="#8a5a36" />
+      <circle cx="82" cy="27" r="4.5" fill="#8a5a36" />
+      <circle cx="88" cy="40" r="14" fill="#8a5a36" />
+      <ellipse cx="97" cy="45" rx="8" ry="6.5" fill="#d8bfa0" />
+      <rect x="97" y="49" width="6" height="6" rx="1" fill="#fff" stroke="#b9a48a" strokeWidth=".8" />
+      <circle cx="103" cy="42" r="2.4" fill={INK} />
+      <Eye x={92} y={36} />
+    </>
+  ),
+
+  axolotl: () => (
+    <>
+      <polygon points="30,44 4,52 30,58" fill="#f28fb5" />
+      {[[77, 38, 68, 22], [81, 36, 79, 19], [86, 36, 91, 21]].map(([x1, y1, x2, y2]) => (
+        <path key={x2} d={`M${x1} ${y1} L${x2} ${y2}`} stroke="#e0558f" strokeWidth="4.5" strokeLinecap="round" />
+      ))}
+      <ellipse cx="40" cy="62" rx="4" ry="7" fill="#f28fb5" transform="rotate(20 40 62)" />
+      <ellipse cx="66" cy="62" rx="4" ry="7" fill="#f28fb5" transform="rotate(-20 66 62)" />
+      <ellipse cx="52" cy="51" rx="29" ry="10.5" fill="#f7a8c4" />
+      <ellipse cx="90" cy="47" rx="16" ry="12.5" fill="#f7a8c4" />
+      <Eye x={95} y={43} />
+      <path d="M88 51 Q96 56 103 50" fill="none" stroke={INK} strokeWidth="1.5" strokeLinecap="round" />
+    </>
+  ),
+
+  giraffe: () => {
+    const coat = '#efc04f'
+    return (
+      <>
+        <path d="M37 44 Q30 52 32 62" fill="none" stroke={coat} strokeWidth="3" strokeLinecap="round" />
+        {[40, 48, 66, 74].map((x) => (
+          <rect key={x} x={x} y="48" width="5" height="29" rx="2.5" fill={coat} />
+        ))}
+        <ellipse cx="58" cy="46" rx="23" ry="11" fill={coat} />
+        <polygon points="68,46 86,9 95,12 81,50" fill={coat} />
+        <path d="M90 6 L89 1 M95 7 L96 2" stroke="#8a5a2b" strokeWidth="2.2" strokeLinecap="round" />
+        <ellipse cx="97" cy="12" rx="11.5" ry="6.5" fill={coat} />
+        {[[46, 44], [56, 40], [66, 46], [52, 50], [75, 34], [80, 23], [72, 43], [86, 15]].map(([x, y]) => (
+          <circle key={`${x}-${y}`} cx={x} cy={y} r="3" fill="#b5722e" />
+        ))}
+        <circle cx="106" cy="13" r="1.5" fill={INK} />
+        <Eye x={98} y={10} r={1.8} />
+      </>
+    )
+  },
+
+  dolphin: () => (
+    <>
+      <polygon points="16,46 0,28 8,46 0,62" fill="#4f82ab" />
+      <polygon points="52,27 66,7 70,30" fill="#4f82ab" />
+      <polygon points="66,50 60,68 80,55" fill="#4f82ab" />
+      <path d="M10 46 Q50 12 98 33 Q112 37 119 43 Q106 47 97 49 Q56 64 10 46 Z" fill="#5a8fb8" />
+      <path d="M34 53 Q70 62 97 49 Q108 46 119 43 Q80 50 34 53 Z" fill="#e6eef3" />
+      <path d="M100 44 Q108 46 114 43" fill="none" stroke="#3f6c92" strokeWidth="1.3" strokeLinecap="round" />
+      <Eye x={93} y={38} />
+    </>
+  ),
+
   butterfly: () => {
     const wing = { fill: '#f28c28', stroke: INK, strokeWidth: 3.5 }
     return (

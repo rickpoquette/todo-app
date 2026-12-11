@@ -10,7 +10,7 @@ import Animal from './Animal.jsx'
 const LAP_PAUSE_MS = 500
 
 export default function Play({ level, prompts, settings, onFinish, onQuit, onToggleSound }) {
-  const strict = settings.strictCapitals
+  const strict = settings.strictCapitals || Boolean(level.strict)
   const creature = CREATURES[level.animal]
   const [lap, setLap] = useState(0)
   const [pos, setPos] = useState(0)
@@ -45,8 +45,9 @@ export default function Play({ level, prompts, settings, onFinish, onQuit, onTog
     const record = (base, field) => {
       const s = stats.current
       s[field] += 1
-      s.keys[base] = s.keys[base] || { hit: 0, miss: 0 }
+      s.keys[base] = s.keys[base] || { hit: 0, miss: 0, seq: '' }
       s.keys[base][field] += 1
+      s.keys[base].seq += field === 'hit' ? '1' : '0'
     }
 
     const onKey = (e) => {

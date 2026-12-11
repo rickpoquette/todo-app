@@ -1,14 +1,15 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { keyLabel } from '../keyboard.js'
+import { keyAccuracy } from '../levels.js'
 import Keyboard from './Keyboard.jsx'
 
 const lines = (text) => text.split('\n').map((s) => s.trim()).filter(Boolean)
 
 function keyHeat(keys) {
   const heat = {}
-  for (const [key, { hit = 0, miss = 0 }] of Object.entries(keys)) {
-    if (hit + miss < 5) continue
-    const rate = hit / (hit + miss)
+  for (const [key, stat] of Object.entries(keys)) {
+    const rate = keyAccuracy(stat)
+    if (rate === null) continue
     heat[key] = rate >= 0.95 ? 'good' : rate >= 0.85 ? 'ok' : 'weak'
   }
   return heat
@@ -16,7 +17,7 @@ function keyHeat(keys) {
 
 export default function Parent({
   progress, family, familyEdited, levelCount, savedToFile,
-  onSaveFamily, onResetFamily, onSettings, onResetProgress, onBack,
+  onSaveFamily, onResetFamily, onSettings, onResetProgress, onLoadBackup, onRestoreBackup, onBack,
 }) {
   const [form, setForm] = useState({
     childName: family.childName,
@@ -28,6 +29,18 @@ export default function Parent({
   })
   const [saved, setSaved] = useState(false)
   const [confirmReset, setConfirmReset] = useState(false)
+  const [backup, setBackup] = useState(null)
+  const [confirmRestore, setConfirmRestore] = useState(false)
+
+  // The local server keeps a copy of the save from the start of the day.
+  useEffect(() => {
+    let cancelled = false
+    if (savedToFile) onLoadBackup().then((found) => !cancelled && setBackup(found))
+    return () => {
+      cancelled = true
+    }
+  }, [savedToFile, onLoadBackup])
+  const backupPaws = backup ? Object.values(backup.progress.stars).reduce((a, b) => a + b, 0) : 0
 
   const set = (field) => (e) => {
     setForm({ ...form, [field]: e.target.value })
@@ -80,7 +93,7 @@ export default function Parent({
 
         <h3>Key by key</h3>
         {Object.keys(heat).length === 0 ? (
-          <p className="muted">Keys fill in after an expedition or two. Each one needs five presses before it is judged.</p>
+          <p className="muted">Keys fill in after an expedition or two. Each one needs five presses before it is judged, and is judged on its last 30.</p>
         ) : (
           <p>
             {weak.length > 0 ? <>Needs practice: <strong>{weak.join(', ')}</strong>. </> : 'No trouble keys right now. '}
@@ -182,6 +195,32 @@ export default function Parent({
             <button type="button" className="btn" onClick={() => setConfirmReset(true)}>Start progress over</button>
           )}
         </div>
+
+        {backup && (
+          <div className="danger">
+            {confirmRestore ? (
+              <>
+                <span>Replace today&rsquo;s progress and words with the backup?</span>
+                <button
+                  type="button" className="btn btn-primary"
+                  onClick={() => { onRestoreBackup(backup); setConfirmRestore(false) }}
+                >
+                  Yes, bring it back
+                </button>
+                <button type="button" className="btn" onClick={() => setConfirmRestore(false)}>Cancel</button>
+              </>
+            ) : (
+              <>
+                <button type="button" className="btn" onClick={() => setConfirmRestore(true)}>
+                  Bring back the backup
+                </button>
+                <span className="muted">
+                  Saved before today&rsquo;s first change: {backupPaws} paw prints.
+                </span>
+              </>
+            )}
+          </div>
+        )}
       </section>
     </main>
   )

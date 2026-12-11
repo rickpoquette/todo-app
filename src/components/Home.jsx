@@ -1,4 +1,5 @@
 import { CREATURES } from '../creatures.js'
+import { isLocked, PAWS_TO_UNLOCK } from '../levels.js'
 import { Paws, Ridge, Scene } from './Art.jsx'
 
 function LevelCard({ level, number, paws, locked, lockedWhy, onStart }) {
@@ -15,9 +16,9 @@ function LevelCard({ level, number, paws, locked, lockedWhy, onStart }) {
         </span>
       </span>
       <span className="level-foot">
-        {level.newKeys ? (
+        {level.newKeys || level.badge ? (
           <span className="caps">
-            {level.newKeys.map((k) => (
+            {(level.newKeys || level.badge).map((k) => (
               <kbd key={k}>{k.toUpperCase()}</kbd>
             ))}
           </span>
@@ -70,8 +71,8 @@ export default function Home({ name, keyLevels, familyLevels, progress, onStart,
                 level={level}
                 number={i + 1}
                 paws={progress.stars[level.id] || 0}
-                locked={i > 0 && !progress.stars[keyLevels[i - 1].id]}
-                lockedWhy={`Finish expedition ${i} first`}
+                locked={isLocked(i, progress.stars)}
+                lockedWhy={`Earn ${PAWS_TO_UNLOCK} paw prints on expedition ${i} first`}
                 onStart={onStart}
               />
             ))}

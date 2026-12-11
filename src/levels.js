@@ -36,6 +36,43 @@ export const KEY_LEVELS = [
     id: 'k11', animal: 'owl', title: 'U and W', newKeys: ['u', 'w'],
     words: ['wolf', 'owl', 'walrus', 'gull', 'skunk', 'turtle', 'tuna', 'swan', 'wren', 'weasel', 'kangaroo', 'seagull', 'wings', 'howl', 'hunt'],
   },
+  {
+    id: 'k12', animal: 'camel', title: 'C and M', newKeys: ['c', 'm'],
+    words: ['camel', 'cat', 'mouse', 'moose', 'cow', 'crow', 'raccoon', 'cricket', 'mole', 'clam', 'mink', 'mule', 'mammoth', 'cougar'],
+  },
+  {
+    id: 'k13', animal: 'penguin', title: 'P and Y', newKeys: ['p', 'y'],
+    words: ['penguin', 'puppy', 'pony', 'python', 'monkey', 'panda', 'parrot', 'pig', 'yak', 'osprey', 'spider', 'pelican', 'turkey', 'coyote', 'donkey'],
+  },
+  {
+    id: 'k14', animal: 'beaver', title: 'B and V', newKeys: ['b', 'v'],
+    words: ['beaver', 'bat', 'bear', 'bee', 'bird', 'rabbit', 'vulture', 'bobcat', 'viper', 'dove', 'raven', 'bison', 'crab', 'butterfly', 'lobster', 'bunny'],
+  },
+  {
+    id: 'k15', animal: 'axolotl', title: 'Q, X and Z', newKeys: ['q', 'x', 'z'],
+    words: ['zebra', 'fox', 'quail', 'ox', 'lynx', 'lizard', 'gazelle', 'axolotl', 'squirrel', 'squid', 'zoo', 'buzz', 'mosquito', 'quokka'],
+  },
+  // The whole alphabet is learned. These two need Shift, whatever the
+  // "Capital letters need Shift" setting says.
+  {
+    id: 'k16', animal: 'giraffe', title: 'Capital letters', strict: true, badge: ['Shift'],
+    words: ['Africa', 'Asia', 'Arctic', 'Amazon', 'Pacific', 'Nile', 'Earth', 'Sahara', 'Alaska', 'Mars', 'Texas', 'Ohio', 'Peru', 'Kenya'],
+  },
+  {
+    id: 'k17', animal: 'dolphin', title: 'Periods and commas', strict: true, badge: ['.', ',', '?'],
+    sentences: [
+      'Owls hoot at night.',
+      'Frogs hop, swim, and dive.',
+      'Can a tiger swim? Yes.',
+      'Wolves howl, yip, and bark.',
+      'Sharks grow new teeth.',
+      'Is a bat a bird? No.',
+      'Bees buzz, dance, and dig.',
+      'Camels walk on hot sand.',
+      'Otters float, dive, and play.',
+      'Do penguins fly? No, they swim.',
+    ],
+  },
 ]
 
 // Every level knows all the keys learned up to and including it.
@@ -75,38 +112,73 @@ function shuffle(list) {
   return out
 }
 
+// Random letters sometimes spell things a child should not be typing.
+const NOT_FOR_KIDS = /ass|sex|fuk|fuc|fag|dik|dic|tit|cum|nig|kkk|sht|kil|die|gay|jew|hel|dam/
+
 function clump(keys, length) {
-  let out = ''
-  for (let i = 0; i < length; i++) out += pick(keys)
-  return out
+  for (let attempt = 0; attempt < 20; attempt++) {
+    let out = ''
+    for (let i = 0; i < length; i++) out += pick(keys)
+    if (!NOT_FOR_KIDS.test(out)) return out
+  }
+  return keys[0].repeat(length)
 }
 
 const clumps = (keys, length, count) =>
   Array.from({ length: count }, () => clump(keys, length)).join(' ')
 
-/** Keys from this pool that have been missed a lot, worst first. */
+const RECENT_PRESSES = 30
+
+/** Add one expedition's presses to the saved history of a key. */
+export function mergeKeyStats(old = {}, run) {
+  return {
+    hit: (old.hit || 0) + run.hit,
+    miss: (old.miss || 0) + run.miss,
+    // '1' for a hit, '0' for a miss, newest last. Judging a key on its
+    // recent presses lets the chart show him getting better.
+    recent: ((old.recent || '') + (run.seq || '')).slice(-RECENT_PRESSES),
+  }
+}
+
+/** How well a key is going, 0 to 1, or null if it is too early to say. */
+export function keyAccuracy(stat) {
+  if (!stat) return null
+  const recent = stat.recent || ''
+  if (recent.length >= 5) return (recent.split('1').length - 1) / recent.length
+  const { hit = 0, miss = 0 } = stat
+  return hit + miss >= 5 ? hit / (hit + miss) : null
+}
+
+/** Keys from this pool that are going badly, worst first. */
 export function weakKeys(keyStats, pool, limit = 3) {
   return pool
-    .map((key) => {
-      const { hit = 0, miss = 0 } = keyStats[key] || {}
-      return { key, miss, rate: hit + miss ? miss / (hit + miss) : 0 }
-    })
-    .filter((k) => k.miss >= 2 && k.rate > 0.15)
-    .sort((a, b) => b.rate - a.rate)
+    .map((key) => ({ key, accuracy: keyAccuracy(keyStats[key]) }))
+    .filter((k) => k.accuracy !== null && k.accuracy < 0.85)
+    .sort((a, b) => a.accuracy - b.accuracy)
     .slice(0, limit)
     .map((k) => k.key)
 }
 
+/** The letter drills that introduce two (or three) new keys. */
+function introDrills(keys) {
+  if (keys.length === 3) {
+    const [a, b, c] = keys
+    return [`${a}${a}${a} ${b}${b}${b} ${c}${c}${c}`, `${a}${b}${c} ${a}${b}${c}`, `${c}${b}${a} ${c}${b}${a}`, `${a}${c} ${b}${a} ${c}${b}`]
+  }
+  const [a, b] = keys
+  return [`${a}${a}${a} ${b}${b}${b}`, `${a}${b} ${a}${b} ${a}${b}`, `${b}${a} ${b}${a} ${b}${a}`, `${a}${a}${b} ${b}${b}${a}`]
+}
+
 function keyLevelPrompts(level, keyStats) {
+  if (level.sentences) {
+    return shuffle(level.sentences).slice(0, 5).map((text) => ({ text, say: text }))
+  }
+
   const prompts = []
   if (level.newKeys) {
-    const [a, b] = level.newKeys
     const older = level.pool.length > level.newKeys.length
     prompts.push(
-      `${a}${a}${a} ${b}${b}${b}`,
-      `${a}${b} ${a}${b} ${a}${b}`,
-      `${b}${a} ${b}${a} ${b}${a}`,
-      `${a}${a}${b} ${b}${b}${a}`,
+      ...introDrills(level.newKeys),
       older ? clumps(level.pool, 3, 3) : clumps(level.newKeys, 3, 3),
     )
     if (level.words) {
@@ -129,13 +201,21 @@ function keyLevelPrompts(level, keyStats) {
   // the first step, and any real words. Letter drills are not read.
   const isWords = (text) => text.split(' ').every((w) => level.words?.includes(w))
   const out = prompts.map((text, i) => {
-    if (i === 0 && level.newKeys) return { text, say: `Find ${level.newKeys.map(spokenKey).join(' and ')}.` }
+    if (i === 0 && level.newKeys) {
+      const names = level.newKeys.map(spokenKey)
+      return { text, say: `Find ${names.slice(0, -1).join(', ')} and ${names.at(-1)}.` }
+    }
     return isWords(text) ? { text, say: text.replace(' ', ', ') } : { text }
   })
+
+  // Keys that are going badly get two extra steps at the end.
   const weak = weakKeys(keyStats, level.pool)
   if (weak.length) {
     const keys = weak.length > 1 ? weak : [weak[0], pick(level.pool.filter((k) => k !== weak[0]))]
-    out.push({ text: keys.map((k) => k.repeat(3)).join(' '), label: 'Follow the tracks' })
+    out.push(
+      { text: keys.map((k) => k.repeat(3)).join(' '), label: 'Follow the tracks' },
+      { text: clumps(keys, 3, 3), label: 'Follow the tracks' },
+    )
   }
   return out
 }
@@ -157,4 +237,16 @@ export function starsFor(accuracy) {
   if (accuracy >= 0.95) return 3
   if (accuracy >= 0.85) return 2
   return 1
+}
+
+/** Paw prints needed on one key trail expedition to open the next. */
+export const PAWS_TO_UNLOCK = 2
+
+/**
+ * Is this key trail expedition still closed? One he has already finished
+ * stays open, so a rule change never takes a level away from him.
+ */
+export function isLocked(index, stars) {
+  if (index === 0 || stars[KEY_LEVELS[index].id]) return false
+  return (stars[KEY_LEVELS[index - 1].id] || 0) < PAWS_TO_UNLOCK
 }
