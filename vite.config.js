@@ -1,7 +1,9 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import saveFile from './server/saveFile.js'
 
-// https://vite.dev/config/
+// base './' lets the built app run from any folder or host.
 export default defineConfig({
-  plugins: [react()],
+  base: './',
+  plugins: [react(), saveFile()],
 })

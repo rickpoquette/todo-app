@@ -1,0 +1,106 @@
+import { CREATURES } from '../creatures.js'
+import { Paws, Ridge, Scene } from './Art.jsx'
+
+function LevelCard({ level, number, paws, locked, lockedWhy, onStart }) {
+  const creature = CREATURES[level.animal]
+  const met = paws > 0
+  return (
+    <button type="button" className="level" disabled={locked} onClick={() => onStart(level)}>
+      <Scene id={level.animal} hidden={!met} />
+      <span className="level-num">{number}</span>
+      <span className="level-text">
+        <span className="level-title">{level.title}</span>
+        <span className="level-blurb">
+          {locked ? lockedWhy : met ? `${creature.habitat} · ${creature.name}` : `${creature.habitat} · Who lives here?`}
+        </span>
+      </span>
+      <span className="level-foot">
+        {level.newKeys ? (
+          <span className="caps">
+            {level.newKeys.map((k) => (
+              <kbd key={k}>{k.toUpperCase()}</kbd>
+            ))}
+          </span>
+        ) : (
+          <span />
+        )}
+        <Paws count={paws} />
+      </span>
+    </button>
+  )
+}
+
+export default function Home({ name, keyLevels, familyLevels, progress, onStart, onJournal, onParent }) {
+  const totalPaws = Object.values(progress.stars).reduce((a, b) => a + b, 0)
+  const met = Object.keys(progress.stars).length
+  const total = keyLevels.length + familyLevels.length
+
+  return (
+    <main className="home">
+      <header className="hero">
+        <div className="hero-inner">
+          <div className="hero-words">
+            <h1>{name}&rsquo;s Animal Expedition</h1>
+            <p>Pick an expedition. Every right key moves your animal.</p>
+          </div>
+          <dl className="tally">
+            <div>
+              <dt>Animals met</dt>
+              <dd>{met} <small>of {total}</small></dd>
+            </div>
+            <div>
+              <dt>Paw prints</dt>
+              <dd>{totalPaws}</dd>
+            </div>
+          </dl>
+          <button type="button" className="btn btn-journal" onClick={onJournal}>
+            My field journal
+          </button>
+        </div>
+        <Ridge />
+      </header>
+
+      <div className="home-body">
+        <section>
+          <h2>The key trail</h2>
+          <div className="levels">
+            {keyLevels.map((level, i) => (
+              <LevelCard
+                key={level.id}
+                level={level}
+                number={i + 1}
+                paws={progress.stars[level.id] || 0}
+                locked={i > 0 && !progress.stars[keyLevels[i - 1].id]}
+                lockedWhy={`Finish expedition ${i} first`}
+                onStart={onStart}
+              />
+            ))}
+          </div>
+        </section>
+
+        <section>
+          <h2>My own words</h2>
+          <div className="levels">
+            {familyLevels.map((level, i) => (
+              <LevelCard
+                key={level.id}
+                level={level}
+                number={'ABCD'[i]}
+                paws={progress.stars[level.id] || 0}
+                locked={level.items.length === 0}
+                lockedWhy="A grown-up needs to add words"
+                onStart={onStart}
+              />
+            ))}
+          </div>
+        </section>
+
+        <footer className="home-foot">
+          <button type="button" className="btn btn-ghost" onClick={onParent}>
+            Grown-ups
+          </button>
+        </footer>
+      </div>
+    </main>
+  )
+}
