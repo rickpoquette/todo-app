@@ -83,6 +83,48 @@ export const CREATURES = {
       'Owl feathers are so soft that an owl can fly almost without a sound.',
     ],
   },
+  camel: {
+    name: 'Camel', habitat: 'Desert', sky: '#fbe0b0', ground: '#e3b877',
+    facts: [
+      "A camel's hump stores fat, not water.",
+      'A camel can close its nostrils to keep the sand out.',
+    ],
+  },
+  penguin: {
+    name: 'Penguin', habitat: 'Antarctica', sky: '#d3eaf8', ground: '#f7fbfd',
+    facts: [
+      'Penguins cannot fly, but under water they swim so fast it looks like flying.',
+      'An emperor penguin dad keeps the egg warm on top of his feet.',
+    ],
+  },
+  beaver: {
+    name: 'Beaver', habitat: 'River', sky: '#c7e6ef', ground: '#6fae7a',
+    facts: [
+      "A beaver's front teeth never stop growing.",
+      'Beavers slap their tails on the water to warn their family.',
+    ],
+  },
+  axolotl: {
+    name: 'Axolotl', habitat: 'Mountain lake', sky: '#6fc3c9', ground: '#a39a78', water: true,
+    facts: [
+      'An axolotl can grow back a lost leg.',
+      'An axolotl keeps its feathery gills for its whole life.',
+    ],
+  },
+  giraffe: {
+    name: 'Giraffe', habitat: 'Acacia grove', sky: '#fde9b5', ground: '#c9b25a',
+    facts: [
+      'A giraffe has seven neck bones, the same number as you.',
+      "A giraffe's tongue is about a foot and a half long.",
+    ],
+  },
+  dolphin: {
+    name: 'Dolphin', habitat: 'Open sea', sky: '#63b4e3', ground: '#3d86bd', water: true, lift: true,
+    facts: [
+      'Dolphins call each other by name with special whistles.',
+      'A dolphin sleeps with half of its brain awake.',
+    ],
+  },
   wolf: {
     name: 'Wolf', habitat: 'Wolf country', sky: '#d6e4ee', ground: '#8fb58a',
     facts: [

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import familyFile from './family.js'
-import { KEY_LEVELS, familyLevels, buildPrompts, starsFor } from './levels.js'
+import {
+  KEY_LEVELS, PAWS_TO_UNLOCK, familyLevels, buildPrompts, starsFor, mergeKeyStats,
+} from './levels.js'
 import {
   loadLocal, saveLocal, loadFile, saveFile, mergeSaves, sameSave, emptyProgress, today,
 } from './storage.js'
@@ -115,10 +117,7 @@ export default function App() {
 
       setProgress((p) => {
         const keys = { ...p.keys }
-        for (const [key, k] of Object.entries(stats.keys)) {
-          const old = keys[key] || { hit: 0, miss: 0 }
-          keys[key] = { hit: old.hit + k.hit, miss: old.miss + k.miss }
-        }
+        for (const [key, run] of Object.entries(stats.keys)) keys[key] = mergeKeyStats(keys[key], run)
         return {
           ...p,
           keys,
@@ -156,12 +155,15 @@ export default function App() {
   if (screen.name === 'done') {
     const track = level.track === 'family' ? myWordLevels.filter((l) => l.items.length) : KEY_LEVELS
     const nextLevel = track[track.findIndex((l) => l.id === level.id) + 1]
+    // The key trail opens one expedition at a time; his own words are always open.
+    const nextIsOpen = level.track === 'family' || screen.result.best >= PAWS_TO_UNLOCK || Boolean(progress.stars[nextLevel?.id])
     return (
       <Results
         name={family.childName}
         level={level}
         result={screen.result}
-        nextLevel={nextLevel}
+        nextLevel={nextIsOpen ? nextLevel : undefined}
+        needsMorePaws={Boolean(nextLevel) && !nextIsOpen}
         message={level.track === 'family' ? family.message : ''}
         onAgain={() => start(level)}
         onNext={() => start(nextLevel)}

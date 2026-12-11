@@ -1,14 +1,15 @@
 import { useState } from 'react'
 import { keyLabel } from '../keyboard.js'
+import { keyAccuracy } from '../levels.js'
 import Keyboard from './Keyboard.jsx'
 
 const lines = (text) => text.split('\n').map((s) => s.trim()).filter(Boolean)
 
 function keyHeat(keys) {
   const heat = {}
-  for (const [key, { hit = 0, miss = 0 }] of Object.entries(keys)) {
-    if (hit + miss < 5) continue
-    const rate = hit / (hit + miss)
+  for (const [key, stat] of Object.entries(keys)) {
+    const rate = keyAccuracy(stat)
+    if (rate === null) continue
     heat[key] = rate >= 0.95 ? 'good' : rate >= 0.85 ? 'ok' : 'weak'
   }
   return heat
@@ -80,7 +81,7 @@ export default function Parent({
 
         <h3>Key by key</h3>
         {Object.keys(heat).length === 0 ? (
-          <p className="muted">Keys fill in after an expedition or two. Each one needs five presses before it is judged.</p>
+          <p className="muted">Keys fill in after an expedition or two. Each one needs five presses before it is judged, and is judged on its last 30.</p>
         ) : (
           <p>
             {weak.length > 0 ? <>Needs practice: <strong>{weak.join(', ')}</strong>. </> : 'No trouble keys right now. '}

@@ -6,13 +6,16 @@ import { Confetti, Paws, Scene } from './Art.jsx'
 
 const CHEERS = { 3: 'Amazing exploring!', 2: 'Great expedition!', 1: 'You made it!' }
 
-export default function Results({ name, level, result, nextLevel, message, onAgain, onNext, onHome, onJournal }) {
+export default function Results({
+  name, level, result, nextLevel, needsMorePaws, message, onAgain, onNext, onHome, onJournal,
+}) {
   const { stars, hit, miss, tricky, firstMeeting, best } = result
   const creature = CREATURES[level.animal]
-  const primary = nextLevel ? onNext : onHome
+  const primary = nextLevel ? onNext : needsMorePaws ? onAgain : onHome
   const heading = firstMeeting ? `You met the ${creature.name.toLowerCase()}!` : CHEERS[stars]
   const facts = best >= 3 ? creature.facts : creature.facts.slice(0, 1)
-  const readAloud = [heading, ...facts, message].filter(Boolean).join(' ')
+  const nudge = needsMorePaws ? 'Earn 2 paw prints here to open the next expedition. You can do it!' : ''
+  const readAloud = [heading, ...facts, nudge, message].filter(Boolean).join(' ')
 
   useEffect(() => {
     // Let the fanfare finish first.
@@ -72,17 +75,23 @@ export default function Results({ name, level, result, nextLevel, message, onAga
 
         {message && <blockquote className="note">{message}</blockquote>}
 
+        {needsMorePaws && (
+          <p className="results-nudge">Earn 2 paw prints here to open the next expedition. You can do it!</p>
+        )}
+
         <div className="results-actions">
           <button type="button" className="btn btn-primary" onClick={primary}>
-            {nextLevel ? `Next: ${CREATURES[nextLevel.animal].habitat}` : 'Back to camp'}
+            {nextLevel ? `Next: ${CREATURES[nextLevel.animal].habitat}` : needsMorePaws ? 'Try again' : 'Back to camp'}
           </button>
-          <button type="button" className="btn" onClick={onAgain}>
-            Go again
-          </button>
+          {!needsMorePaws && (
+            <button type="button" className="btn" onClick={onAgain}>
+              Go again
+            </button>
+          )}
           <button type="button" className="btn" onClick={onJournal}>
             Open journal
           </button>
-          {nextLevel && (
+          {(nextLevel || needsMorePaws) && (
             <button type="button" className="btn btn-ghost" onClick={onHome}>
               Back to camp
             </button>
