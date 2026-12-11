@@ -4,7 +4,7 @@ import {
   KEY_LEVELS, PAWS_TO_UNLOCK, familyLevels, buildPrompts, starsFor, mergeKeyStats,
 } from './levels.js'
 import {
-  loadLocal, saveLocal, loadFile, saveFile, mergeSaves, sameSave, emptyProgress, today,
+  loadLocal, saveLocal, loadFile, saveFile, loadBackup, mergeSaves, sameSave, emptyProgress, today,
 } from './storage.js'
 import { setSoundEnabled, unlockSound, sfx } from './sound.js'
 import { setSpeechEnabled } from './speech.js'
@@ -22,6 +22,8 @@ export default function App() {
   const [formVersion, setFormVersion] = useState(0)
   const fileSavedAt = useRef(0) // the save file's timestamp as this tab last saw it
   const lastSent = useRef('')
+  const hadFile = useRef(false) // the local server answered at least once
+  const connecting = useRef(false)
   const { progress, familyEdits } = saved
 
   const setProgress = useCallback((change) => {
@@ -31,7 +33,8 @@ export default function App() {
       savedAt: Date.now(),
     }))
   }, [])
-  const setFamilyEdits = (edits) => setSaved((s) => ({ ...s, familyEdits: edits, savedAt: Date.now() }))
+  const setFamilyEdits = (edits) =>
+    setSaved((s) => ({ ...s, familyEdits: edits, familyAt: Date.now(), savedAt: Date.now() }))
   const [screen, setScreen] = useState({ name: 'home' })
   const level = screen.level
 
@@ -40,20 +43,22 @@ export default function App() {
 
   // On the Mac, a save file may hold progress this browser has not seen.
   // Fold it in rather than picking one, so nothing earned is lost.
-  useEffect(() => {
-    let cancelled = false
+  const connectFile = useCallback(() => {
+    if (connecting.current) return
+    connecting.current = true
     loadFile().then(({ available, state }) => {
-      if (cancelled || !available) return
+      connecting.current = false
+      if (!available) return
+      hadFile.current = true
       if (state) {
         fileSavedAt.current = state.savedAt
         setSaved((s) => mergeSaves(s, state))
       }
       setFileReady(true)
     })
-    return () => {
-      cancelled = true
-    }
   }, [])
+
+  useEffect(connectFile, [connectFile])
 
   // Another tab of the app saved: fold its copy in too.
   useEffect(() => {
@@ -72,7 +77,11 @@ export default function App() {
   // browser can never wipe out an existing save.
   useEffect(() => {
     saveLocal(saved)
-    if (!fileReady) return
+    if (!fileReady) {
+      // The local server went away earlier: see if it is back.
+      if (hadFile.current) connectFile()
+      return
+    }
     const text = JSON.stringify(saved)
     if (text === lastSent.current) return
     lastSent.current = text
@@ -88,7 +97,7 @@ export default function App() {
         setFileReady(false) // the local server has gone away
       }
     })
-  }, [saved, fileReady])
+  }, [saved, fileReady, connectFile])
 
   useEffect(() => {
     const { sound, speech } = progress.settings
@@ -136,7 +145,7 @@ export default function App() {
   )
 
   const setSettings = (change) =>
-    setProgress((p) => ({ ...p, settings: { ...p.settings, ...change } }))
+    setProgress((p) => ({ ...p, settings: { ...p.settings, ...change }, settingsAt: Date.now() }))
 
   if (screen.name === 'play') {
     return (
@@ -199,7 +208,20 @@ export default function App() {
           setFormVersion((v) => v + 1) // refill the form from the family file
         }}
         onSettings={setSettings}
-        onResetProgress={() => setProgress(emptyProgress(progress.settings))}
+        onResetProgress={() => setProgress(emptyProgress(progress))}
+        onLoadBackup={loadBackup}
+        onRestoreBackup={(backup) => {
+          // Bring the backup back whole. Stamping it as a fresh start
+          // lets it win over every older copy still lying around.
+          const now = Date.now()
+          setSaved((s) => ({
+            progress: { ...backup.progress, settings: s.progress.settings, settingsAt: s.progress.settingsAt, resetAt: now },
+            familyEdits: backup.familyEdits,
+            familyAt: now,
+            savedAt: now,
+          }))
+          setFormVersion((v) => v + 1)
+        }}
         onBack={goHome}
       />
     )
