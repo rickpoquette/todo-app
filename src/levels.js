@@ -112,10 +112,16 @@ function shuffle(list) {
   return out
 }
 
+// Random letters sometimes spell things a child should not be typing.
+const NOT_FOR_KIDS = /ass|sex|fuk|fuc|fag|dik|dic|tit|cum|nig|kkk|sht|kil|die|gay|jew|hel|dam/
+
 function clump(keys, length) {
-  let out = ''
-  for (let i = 0; i < length; i++) out += pick(keys)
-  return out
+  for (let attempt = 0; attempt < 20; attempt++) {
+    let out = ''
+    for (let i = 0; i < length; i++) out += pick(keys)
+    if (!NOT_FOR_KIDS.test(out)) return out
+  }
+  return keys[0].repeat(length)
 }
 
 const clumps = (keys, length, count) =>
@@ -195,7 +201,10 @@ function keyLevelPrompts(level, keyStats) {
   // the first step, and any real words. Letter drills are not read.
   const isWords = (text) => text.split(' ').every((w) => level.words?.includes(w))
   const out = prompts.map((text, i) => {
-    if (i === 0 && level.newKeys) return { text, say: `Find ${level.newKeys.map(spokenKey).join(' and ')}.` }
+    if (i === 0 && level.newKeys) {
+      const names = level.newKeys.map(spokenKey)
+      return { text, say: `Find ${names.slice(0, -1).join(', ')} and ${names.at(-1)}.` }
+    }
     return isWords(text) ? { text, say: text.replace(' ', ', ') } : { text }
   })
 

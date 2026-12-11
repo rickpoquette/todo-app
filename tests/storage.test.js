@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { emptyProgress, mergeSaves, normalizeProgress, sameSave } from '../src/storage.js'
 
-const save = (progress, savedAt, familyEdits = null) => ({ progress: normalizeProgress(progress), familyEdits, savedAt })
+const save = (progress, savedAt, familyEdits = null, familyAt = 0) => ({
+  progress: normalizeProgress(progress), familyEdits, familyAt, savedAt,
+})
 
 describe('saved progress', () => {
   it('repairs old or damaged saves', () => {
@@ -26,7 +28,19 @@ describe('saved progress', () => {
     }
   })
 
-  it('takes settings and word edits from the copy that changed last', () => {
+  it('takes settings and word edits from the copy that changed them last', () => {
+    // A grown-up edits words and settings in one browser at time 100...
+    const edited = save({ settings: { sound: false }, settingsAt: 100 }, 100, { childName: 'New' }, 100)
+    // ...then Owen finishes an expedition in an old tab at time 200.
+    const oldTab = save({ stars: { k1: 3 }, settings: { sound: true }, settingsAt: 10 }, 200, { childName: 'Old' }, 10)
+    for (const merged of [mergeSaves(edited, oldTab), mergeSaves(oldTab, edited)]) {
+      expect(merged.familyEdits).toEqual({ childName: 'New' })
+      expect(merged.progress.settings.sound).toBe(false)
+      expect(merged.progress.stars).toEqual({ k1: 3 })
+    }
+  })
+
+  it('falls back to the last-saved copy for saves from before change times existed', () => {
     const older = save({ settings: { sound: false } }, 100, { childName: 'Old' })
     const newer = save({ settings: { sound: true } }, 200, null)
     expect(mergeSaves(older, newer).progress.settings.sound).toBe(true)
@@ -44,9 +58,18 @@ describe('saved progress', () => {
 
   it('does not bring back progress after starting over', () => {
     const before = save({ stars: { k1: 3 }, days: ['2026-12-10'] }, 100)
-    const reset = { progress: emptyProgress({ sound: true }), familyEdits: null, savedAt: 200 }
+    const now = Date.now()
+    const reset = { progress: emptyProgress(before.progress), familyEdits: null, familyAt: 0, savedAt: now }
     expect(mergeSaves(before, reset).progress.stars).toEqual({})
     expect(mergeSaves(reset, before).progress.stars).toEqual({})
+    expect(mergeSaves(reset, before).progress.days).toEqual([])
+  })
+
+  it('keeps what was earned after starting over, in any copy', () => {
+    const reset = { progress: emptyProgress(normalizeProgress({})), familyEdits: null, familyAt: 0, savedAt: Date.now() }
+    const later = save({ stars: { k1: 2 } }, Date.now() + 5000)
+    expect(mergeSaves(reset, later).progress.stars).toEqual({ k1: 2 })
+    expect(mergeSaves(later, reset).progress.stars).toEqual({ k1: 2 })
   })
 
   it('settles: merging the result back in changes nothing', () => {

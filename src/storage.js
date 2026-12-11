@@ -9,6 +9,7 @@
 const PROGRESS_KEY = 'owen-typing:v1'
 const FAMILY_KEY = 'owen-typing:family'
 const SAVED_AT_KEY = 'owen-typing:savedAt'
+const FAMILY_AT_KEY = 'owen-typing:familyAt'
 const FILE_URL = 'api/state'
 
 const EMPTY = {
@@ -17,6 +18,8 @@ const EMPTY = {
   days: [], // 'YYYY-MM-DD' for each day with a finished expedition
   visits: [], // 'YYYY-MM-DD' for each day he finished Today's visit
   settings: { sound: true, speech: true, strictCapitals: false },
+  settingsAt: 0, // when the settings were last changed
+  resetAt: 0, // when progress was last started over
 }
 
 function read(key) {
@@ -52,21 +55,24 @@ export function normalizeProgress(saved) {
   }
 }
 
-/** A clean slate. `resetAt` lets a reset win over copies saved before it. */
-export const emptyProgress = (settings) => normalizeProgress({ settings, resetAt: Date.now() })
+/** A clean slate that keeps the settings. `resetAt` lets it win over copies saved before it. */
+export const emptyProgress = ({ settings, settingsAt }) =>
+  normalizeProgress({ settings, settingsAt, resetAt: Date.now() })
 
 export function loadLocal() {
   const familyEdits = read(FAMILY_KEY)
   return {
     progress: normalizeProgress(read(PROGRESS_KEY)),
     familyEdits: isObject(familyEdits) ? familyEdits : null,
+    familyAt: Number(read(FAMILY_AT_KEY)) || 0,
     savedAt: Number(read(SAVED_AT_KEY)) || 0,
   }
 }
 
-export function saveLocal({ progress, familyEdits, savedAt }) {
+export function saveLocal({ progress, familyEdits, familyAt, savedAt }) {
   write(PROGRESS_KEY, progress)
   write(FAMILY_KEY, familyEdits)
+  write(FAMILY_AT_KEY, familyAt)
   write(SAVED_AT_KEY, savedAt)
 }
 
@@ -93,7 +99,20 @@ function fromFile(file) {
   return {
     progress: normalizeProgress(file.progress),
     familyEdits: isObject(file.familyEdits) ? file.familyEdits : null,
+    familyAt: Number(file.familyAt) || 0,
     savedAt: Number(file.savedAt) || 0,
+  }
+}
+
+/** The copy of the save kept from the start of the day, or null. */
+export async function loadBackup() {
+  try {
+    const res = await fetch(`${FILE_URL}?backup=1`, { cache: 'no-store' })
+    if (res.status !== 200) return null
+    const file = await res.json()
+    return isObject(file) && isObject(file.progress) ? fromFile(file) : null
+  } catch {
+    return null
   }
 }
 
@@ -125,34 +144,48 @@ const presses = (stat) => (stat?.hit || 0) + (stat?.miss || 0)
 /**
  * Fold two copies of the save into one, so that nothing earned in either
  * is lost: the best paw prints for each expedition, every practice day,
- * and the fuller history of each key. Settings and the grown-ups' word
- * edits come from whichever copy changed last (`b` on a tie). If progress
- * was started over in one copy after the other was saved, the reset wins.
+ * and the fuller history of each key.
+ *
+ * Settings and the grown-ups' word edits each carry their own "changed
+ * at" time, and the copy that changed them last wins. Finishing an
+ * expedition in an old tab therefore cannot undo a newer word edit.
+ *
+ * Starting progress over wipes what a copy earned before the reset, but
+ * only if that copy was also last saved before it.
  */
 export function mergeSaves(a, b) {
   const newer = b.savedAt >= a.savedAt ? b : a
-  const savedAt = Math.max(a.savedAt, b.savedAt)
-  const resetA = a.progress.resetAt || 0
-  const resetB = b.progress.resetAt || 0
+  const latest = (stampA, stampB) => (stampA === stampB ? newer : stampA > stampB ? a : b)
 
-  let progress
-  if (resetA !== resetB) {
-    progress = (resetA > resetB ? a : b).progress
-  } else {
-    const stars = { ...a.progress.stars }
-    for (const [id, n] of Object.entries(b.progress.stars)) stars[id] = Math.max(stars[id] || 0, n)
-    const keys = { ...a.progress.keys }
-    for (const [key, stat] of Object.entries(b.progress.keys)) {
-      if (presses(stat) > presses(keys[key]) || (!keys[key] && stat)) keys[key] = stat
-    }
-    const union = (field) => [...new Set([...a.progress[field], ...b.progress[field]])].sort()
-    progress = { ...a.progress, stars, keys, days: union('days'), visits: union('visits') }
+  const resetAt = Math.max(a.progress.resetAt, b.progress.resetAt)
+  const earned = (copy) =>
+    copy.progress.resetAt < resetAt && copy.savedAt < resetAt
+      ? { stars: {}, keys: {}, days: [], visits: [] }
+      : copy.progress
+  const [x, y] = [earned(a), earned(b)]
+
+  const stars = { ...x.stars }
+  for (const [id, n] of Object.entries(y.stars)) stars[id] = Math.max(stars[id] || 0, n)
+  const keys = { ...x.keys }
+  for (const [key, stat] of Object.entries(y.keys)) {
+    if (!keys[key] || presses(stat) > presses(keys[key])) keys[key] = stat
   }
+  const union = (field) => [...new Set([...x[field], ...y[field]])].sort()
 
   return {
-    progress: { ...progress, settings: newer.progress.settings },
-    familyEdits: newer.familyEdits,
-    savedAt,
+    progress: {
+      ...a.progress,
+      stars,
+      keys,
+      days: union('days'),
+      visits: union('visits'),
+      settings: latest(a.progress.settingsAt, b.progress.settingsAt).progress.settings,
+      settingsAt: Math.max(a.progress.settingsAt, b.progress.settingsAt),
+      resetAt,
+    },
+    familyEdits: latest(a.familyAt, b.familyAt).familyEdits,
+    familyAt: Math.max(a.familyAt, b.familyAt),
+    savedAt: Math.max(a.savedAt, b.savedAt),
   }
 }
 
